@@ -93,18 +93,14 @@ jobs:
       - name: Run Cypress E2E headless suite
         run: xvfb-run --auto-servernum npm run test:e2e:all
 
-  deploy-pages:
-    name: Deploy to GitHub Pages
+  build-pages:
+    name: Build GitHub Pages Artifact
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
     needs: [megalinter, verify]
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -140,6 +136,18 @@ jobs:
         with:
           path: dist
 
+  deploy-pages:
+    name: Deploy to GitHub Pages
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    needs: [build-pages]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
