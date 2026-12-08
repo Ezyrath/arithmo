@@ -5,7 +5,8 @@ import type {
 } from '@/engine/types'
 import { jsPDF } from 'jspdf'
 import { createRandomSeed, generatePuzzle } from '@/engine/generator'
-import { DIFFICULTY_META } from '@/engine/types'
+import { type AppMessageSchema, messages, type SupportedLocale } from '@/locales'
+import i18n from '@/plugins/i18n'
 
 export type DifficultySelection = DifficultyLevel | 'progressive'
 
@@ -17,6 +18,7 @@ export interface BookletConfig {
   precedence: PrecedenceMode
   showNumberBank: boolean
   baseSeed?: string
+  locale?: SupportedLocale
 }
 
 export interface GeneratedBooklet {
@@ -29,6 +31,10 @@ export interface GeneratedBooklet {
 }
 
 const PROGRESSIVE_ORDER: readonly DifficultyLevel[] = ['easy', 'medium', 'hard', 'expert']
+
+function fmt (template: string, params: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) => String(params[key] ?? ''))
+}
 
 /**
  * Normalizes characters outside WinAnsi / Latin-1 so built-in jsPDF Helvetica never outputs garbled glyphs.
@@ -93,6 +99,7 @@ function drawPageHeader (
   precedence: PrecedenceMode,
   pageLabel: string,
   isSolutionPage: boolean,
+  dict: AppMessageSchema,
 ): number {
   const marginX = 14
   const pageW = 210
@@ -100,9 +107,9 @@ function drawPageHeader (
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(14)
   doc.setTextColor(15, 23, 42)
-  const cleanTitle = sanitizePdfText(title.trim() || 'Cahier d\'ÉquaCroisées')
+  const cleanTitle = sanitizePdfText(title.trim() || dict.print.defaultBookletTitle)
   doc.text(
-    isSolutionPage ? `${cleanTitle} - Solutions` : cleanTitle,
+    isSolutionPage ? `${cleanTitle} - ${sanitizePdfText(dict.print.pdf.solutionsSuffix)}` : cleanTitle,
     marginX,
     13,
   )
@@ -112,15 +119,14 @@ function drawPageHeader (
   doc.setTextColor(71, 85, 105)
   doc.text(sanitizePdfText(pageLabel), pageW - marginX, 13, { align: 'right' })
 
-  // Rule & legend bar
   doc.setFillColor(241, 245, 249)
   doc.setDrawColor(203, 213, 225)
   doc.setLineWidth(0.25)
   doc.roundedRect(marginX, 16, pageW - marginX * 2, 8.5, 1.5, 1.5, 'FD')
 
   const ruleText = precedence === 'standard'
-    ? 'Règle : Priorité mathématique (× et ÷ avant + et -)'
-    : 'Règle : Calcul dans l\'ordre de lecture (gauche à droite, haut en bas)'
+    ? dict.print.pdf.ruleStandard
+    : dict.print.pdf.ruleSequential
 
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(8.2)
@@ -128,8 +134,7 @@ function drawPageHeader (
   doc.text(sanitizePdfText(ruleText), marginX + 3, 21.4)
 
   if (!isSolutionPage) {
-    // Legend on right side of rule bar: [ ] Nombre   ( ) Opérateur
-    const legendX = pageW - marginX - 58
+    const legendX = pageW - marginX - 62
     doc.setFillColor(255, 255, 255)
     doc.setDrawColor(30, 41, 59)
     doc.setLineWidth(0.35)
@@ -138,11 +143,11 @@ function drawPageHeader (
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(7.8)
     doc.setTextColor(30, 41, 59)
-    doc.text('Nombre', legendX + 5.3, 21.3)
+    doc.text(sanitizePdfText(dict.print.pdf.legendNumber), legendX + 5.3, 21.3)
 
-    const opCircleX = legendX + 22
+    const opCircleX = legendX + 24
     doc.circle(opCircleX, 20.2, 2.1, 'FD')
-    doc.text('Opérateur (+ - × ÷)', opCircleX + 3.4, 21.3)
+    doc.text(sanitizePdfText(dict.print.pdf.legendOperator), opCircleX + 3.4, 21.3)
   }
 
   return 28
@@ -202,7 +207,6 @@ function drawPdfGridCell (
     return
   }
 
-  // Operator cell
   const radius = innerSize * 0.44
   if (cell.hidden && !isSolution) {
     doc.setFillColor(255, 255, 255)
@@ -244,10 +248,11 @@ function drawPuzzleInRect (
   options: {
     isSolution: boolean
     showNumberBank: boolean
+    dict: AppMessageSchema
   },
 ): void {
-  const { isSolution, showNumberBank } = options
-  const meta = DIFFICULTY_META[puzzle.difficulty]
+  const { isSolution, showNumberBank, dict } = options
+  const diffDict = dict.difficulty[puzzle.difficulty]
 
   doc.setDrawColor(203, 213, 225)
   doc.setLineWidth(0.25)
@@ -261,15 +266,18 @@ function drawPuzzleInRect (
   doc.setFontSize(isSolution ? 8 : 10)
   doc.setTextColor(15, 23, 42)
   const heading = isSolution
-    ? `Solution n°${puzzleNumber} (${meta.shortLabel})`
-    : `Grille n°${puzzleNumber} - ${meta.label}`
+    ? fmt(dict.print.pdf.solutionHeader, { num: puzzleNumber, difficulty: diffDict.shortLabel })
+    : fmt(dict.print.pdf.puzzleHeader, { num: puzzleNumber, difficulty: diffDict.label })
   doc.text(sanitizePdfText(heading), rect.x + 3, rect.y + (isSolution ? 4.6 : 5.8))
 
   if (!isSolution) {
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(8)
     doc.setTextColor(100, 116, 139)
-    const statsLabel = `${puzzle.hiddenNumberCount} nombres & ${puzzle.hiddenOperatorCount} signes à trouver`
+    const statsLabel = fmt(dict.print.pdf.toFindStats, {
+      numbers: puzzle.hiddenNumberCount,
+      operators: puzzle.hiddenOperatorCount,
+    })
     doc.text(sanitizePdfText(statsLabel), rect.x + rect.w - 3, rect.y + 5.8, { align: 'right' })
   }
 
@@ -312,7 +320,7 @@ function drawPuzzleInRect (
     doc.setLineWidth(0.2)
     doc.roundedRect(rect.x + 3, bankY, rect.w - 6, bankHeight - 3, 1.2, 1.2, 'FD')
 
-    const bankStr = `Nombres à placer :  ${puzzle.numberBank.join('  ·  ')}`
+    const bankStr = `${dict.print.pdf.numberBankPrefix}  ${puzzle.numberBank.join('  ·  ')}`
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(puzzle.numberBank.length > 14 ? 7.2 : 8.3)
     doc.setTextColor(51, 65, 85)
@@ -365,10 +373,6 @@ function computeSolutionGridSpec (totalPuzzles: number): { cols: number, rows: n
   if (totalPuzzles <= 9) {
     return { cols: 3, rows: 3, perPage: 9 }
   }
-  if (totalPuzzles <= 12) {
-    return { cols: 3, rows: 4, perPage: 12 }
-  }
-  // Keep solutions comfortably legible for seniors (max 12 per solution page)
   return { cols: 3, rows: 4, perPage: 12 }
 }
 
@@ -376,6 +380,8 @@ export function generateBookletPdf (
   config: BookletConfig,
   existingPuzzles?: CrossmathPuzzle[],
 ): GeneratedBooklet {
+  const activeLocale: SupportedLocale = config.locale ?? (i18n.global.locale.value as SupportedLocale)
+  const dict = messages[activeLocale] ?? messages.fr
   const puzzles = existingPuzzles ?? buildBookletPuzzles(config)
   const puzzlePages = Math.max(1, Math.ceil(puzzles.length / config.puzzlesPerPage))
   const solSpec = computeSolutionGridSpec(puzzles.length)
@@ -389,7 +395,6 @@ export function generateBookletPdf (
     compress: true,
   })
 
-  // 1. Render puzzle pages
   for (let p = 0; p < puzzlePages; p++) {
     if (p > 0) {
       doc.addPage('a4', 'portrait')
@@ -398,8 +403,9 @@ export function generateBookletPdf (
       doc,
       config.title,
       config.precedence,
-      `Grilles - Page ${p + 1} / ${puzzlePages} (Solutions en fin de document)`,
+      fmt(dict.print.pdf.puzzlePageBadge, { current: p + 1, total: puzzlePages }),
       false,
+      dict,
     )
     const slots = computePuzzleSlots(config.puzzlesPerPage, topY)
     for (let s = 0; s < config.puzzlesPerPage; s++) {
@@ -410,22 +416,21 @@ export function generateBookletPdf (
       drawPuzzleInRect(doc, puzzles[idx]!, idx + 1, slots[s]!, {
         isSolution: false,
         showNumberBank: config.showNumberBank,
+        dict,
       })
     }
 
-    // Subtle footer
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(7.5)
     doc.setTextColor(148, 163, 184)
     doc.text(
-      sanitizePdfText(`ÉquaCroisées - Page ${p + 1} sur ${totalPages}`),
+      sanitizePdfText(fmt(dict.print.pdf.footerPage, { current: p + 1, total: totalPages })),
       105,
       292,
       { align: 'center' },
     )
   }
 
-  // 2. Render solution page(s) at the end of the PDF
   const marginX = 14
   const bottomMargin = 12
   const gapX = 4
@@ -439,9 +444,10 @@ export function generateBookletPdf (
       config.title,
       config.precedence,
       solutionPages === 1
-        ? 'Dernière page - Toutes les solutions'
-        : `Corrigés - Page ${sp + 1} / ${solutionPages}`,
+        ? dict.print.pdf.singleSolutionPageBadge
+        : fmt(dict.print.pdf.multiSolutionPageBadge, { current: sp + 1, total: solutionPages }),
       true,
+      dict,
     )
 
     const usableW = 210 - marginX * 2
@@ -465,6 +471,7 @@ export function generateBookletPdf (
       drawPuzzleInRect(doc, puzzles[idx]!, idx + 1, rect, {
         isSolution: true,
         showNumberBank: false,
+        dict,
       })
     }
 
@@ -472,7 +479,7 @@ export function generateBookletPdf (
     doc.setFontSize(7.5)
     doc.setTextColor(148, 163, 184)
     doc.text(
-      sanitizePdfText(`ÉquaCroisées - Corrigés - Page ${currentOverallPage} sur ${totalPages}`),
+      sanitizePdfText(fmt(dict.print.pdf.footerSolutionsPage, { current: currentOverallPage, total: totalPages })),
       105,
       292,
       { align: 'center' },
@@ -482,7 +489,7 @@ export function generateBookletPdf (
   const arrayBuf = doc.output('arraybuffer')
   const pdfBytes = new Uint8Array(arrayBuf)
   const dateSlug = new Date().toISOString().slice(0, 10)
-  const filename = `equacroisees-${config.difficultyMode}-${puzzles.length}-grilles-${dateSlug}.pdf`
+  const filename = `equacroisees-${config.difficultyMode}-${puzzles.length}-${dict.print.filenameSlug}-${dateSlug}.pdf`
 
   return {
     puzzles,

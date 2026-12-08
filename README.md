@@ -22,7 +22,7 @@ Conçue spécialement pour offrir un confort de lecture optimal (notamment pour 
   - **Priorité mathématique (par défaut)** : `×` et `÷` sont évalués avant `+` et `-`.
   - **Ordre de lecture (style magazine)** : évaluation séquentielle de gauche à droite et de haut en bas.
 - **Aides bienveillantes** :
-  - **Coup de pouce pédagogique** en deux temps (met d'abord en lumière l'équation la plus simple à déduire avec une explication en français, puis propose de révéler la case).
+  - **Coup de pouce pédagogique** en deux temps (met d'abord en lumière l'équation la plus simple à déduire avec une explication claire dans la langue active, puis propose de révéler la case).
   - **Vérification douce**, **Annuler / Rétablir**, **Réserve interactive des nombres** (clic direct), **Grille du Jour** et **partage de grille par lien**, **sauvegarde locale automatique** et **zoom des cases** (*Normale*, *Grande*, *Très grande*) + thème Clair (*Papier*) / Sombre.
 
 ### 2. Générateur de Cahiers PDF à Imprimer (`/imprimer`)
@@ -36,13 +36,18 @@ Conçue spécialement pour offrir un confort de lecture optimal (notamment pour 
 - **Corrigés complets automatiquement regroupés sur la ou les dernières pages** du PDF.
 - Rendu **100 % vectoriel** (`jsPDF`) ultra-net à l'impression.
 
+### 3. Internationalisation complète (`FR`, `EN`, `ES`, `DE`)
+- Bascule de langue instantanée en haut de l'écran et dans le menu mobile (**Français**, **English**, **Español**, **Deutsch**), avec détection automatique de la langue du navigateur et persistance locale.
+- Intégration native **Vue I18n v11** (mode Composition API strict + schéma TypeScript vérifié à la compilation) couplée à l'adaptateur officiel **Vuetify 4** (`createVueI18nAdapter`).
+- Traduction intégrale de l'interface, des indices pédagogiques en direct **et des cahiers PDF vectoriels générés** (titres, règles de priorité, légendes et pages de solutions).
+
 ---
 
 ## Stack technique
 
-- **Frontend** : Vue 3 (`<script setup lang="ts">`), Vuetify 4, Pinia 4, Vue Router 5
-- **Génération PDF** : `jsPDF` (dessin vectoriel A4 natif)
-- **Qualité & Tests** : TypeScript strict (`vue-tsc`), ESLint (`eslint-config-vuetify`), Vitest (tests unitaires moteur + PDF + store), Cypress 16 (tests E2E complets)
+- **Frontend** : Vue 3 (`<script setup lang="ts">`), Vuetify 4, Pinia 4, Vue Router 5, Vue I18n 11
+- **Génération PDF** : `jsPDF` (dessin vectoriel A4 natif multilingue)
+- **Qualité & Tests** : TypeScript strict (`vue-tsc`), ESLint (`eslint-config-vuetify`), Vitest (tests unitaires moteur + unicité + parité i18n + PDF + store), Cypress 16 (tests E2E complets)
 
 ---
 
@@ -69,7 +74,7 @@ L'application est alors disponible sur `http://localhost:3005`.
 | `npm run preview` | Prévisualise le build de production sur le port `3005` |
 | `npm run type-check` | Exécute `vue-tsc --noEmit` en mode strict |
 | `npm run lint` | Vérifie le code avec ESLint (`npm run lint:fix` pour corriger automatiquement) |
-| `npm run test` | Lance la suite de tests unitaires Vitest (moteur mathématique, unicité, PDF, store Pinia) |
+| `npm run test` | Lance la suite de tests unitaires Vitest (moteur mathématique, unicité, i18n, PDF, store Pinia) |
 | `npm run test:e2e:all` | Démarre Vite automatiquement et exécute la suite E2E Cypress complète en mode headless |
 
 ---

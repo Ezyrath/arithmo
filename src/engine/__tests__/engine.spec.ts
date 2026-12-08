@@ -123,6 +123,7 @@ describe('Puzzle Generator & Uniqueness Solver', () => {
     expect(errorHint).not.toBeNull()
     expect(errorHint!.targetRow).toBe(firstHidden.row)
     expect(errorHint!.targetCol).toBe(firstHidden.col)
+    expect(errorHint!.reason).toBe('wrong_entry')
     expect(errorHint!.explanation).toContain('incorrecte')
   })
 })

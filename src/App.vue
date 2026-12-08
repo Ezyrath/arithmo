@@ -1,8 +1,12 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue'
+  import { useI18n } from 'vue-i18n'
   import { useDisplay, useTheme } from 'vuetify'
+  import { SUPPORTED_LOCALES, type SupportedLocale } from '@/locales'
+  import { setAppLocale } from '@/plugins/i18n'
   import { THEME_STORAGE_KEY } from '@/plugins/vuetify'
 
+  const { t, locale } = useI18n()
   const theme = useTheme()
   const { smAndDown, mdAndUp } = useDisplay()
 
@@ -10,32 +14,40 @@
 
   const isDark = computed(() => theme.global.current.value.dark)
 
+  const currentLocaleMeta = computed(() => {
+    return SUPPORTED_LOCALES.find(l => l.code === locale.value) ?? SUPPORTED_LOCALES[0]
+  })
+
+  function changeLanguage (nextLocale: SupportedLocale): void {
+    setAppLocale(nextLocale)
+  }
+
   function toggleTheme (): void {
     const next = isDark.value ? 'light' : 'dark'
     theme.change(next)
     localStorage.setItem(THEME_STORAGE_KEY, next)
   }
 
-  const navItems = [
+  const navItems = computed(() => [
     {
-      title: 'Jouer en ligne',
+      title: t('nav.play'),
       to: '/',
       icon: 'mdi-gamepad-variant-outline',
       testId: 'nav-play',
     },
     {
-      title: 'Cahier PDF à imprimer',
+      title: t('nav.print'),
       to: '/imprimer',
       icon: 'mdi-printer-outline',
       testId: 'nav-print',
     },
     {
-      title: 'Règles & Astuces',
+      title: t('nav.rules'),
       to: '/regles',
       icon: 'mdi-book-open-page-variant-outline',
       testId: 'nav-rules',
     },
-  ] as const
+  ])
 </script>
 
 <template>
@@ -45,7 +57,7 @@
       <v-container class="d-flex align-center py-0" style="max-width: 1340px;">
         <v-app-bar-nav-icon
           v-if="smAndDown"
-          aria-label="Ouvrir le menu"
+          :aria-label="t('nav.openMenu')"
           data-testid="mobile-burger-btn"
           @click="drawer = !drawer"
         />
@@ -59,12 +71,12 @@
           </v-avatar>
 
           <div>
-            <div class="text-h6 font-weight-bold leading-none" style="line-height: 1.1;">
-              ÉquaCroisées
+            <div class="text-h6 font-weight-bold" style="line-height: 1.1;">
+              {{ t('app.title') }}
             </div>
 
             <div class="text-caption text-medium-emphasis d-none d-sm-block" style="line-height: 1.1;">
-              Nombres &amp; Opérateurs Croisés
+              {{ t('app.tagline') }}
             </div>
           </div>
         </router-link>
@@ -88,9 +100,44 @@
 
         <v-spacer />
 
+        <!-- Sélecteur de langue -->
+        <v-menu location="bottom end">
+          <template #activator="{ props: menuProps }">
+            <v-btn
+              v-bind="menuProps"
+              :aria-label="t('nav.language')"
+              class="font-weight-bold mr-2"
+              color="secondary"
+              data-testid="locale-switcher-btn"
+              prepend-icon="mdi-translate"
+              rounded="pill"
+              variant="tonal"
+            >
+              {{ currentLocaleMeta.short }}
+            </v-btn>
+          </template>
+
+          <v-list density="comfortable" min-width="160" nav>
+            <v-list-item
+              v-for="lang in SUPPORTED_LOCALES"
+              :key="lang.code"
+              :active="locale === lang.code"
+              color="primary"
+              :data-testid="`locale-option-${lang.code}`"
+              rounded="lg"
+              :title="lang.name"
+              @click="changeLanguage(lang.code)"
+            >
+              <template #append>
+                <span class="text-caption font-weight-bold text-medium-emphasis">{{ lang.short }}</span>
+              </template>
+            </v-list-item>
+          </v-list>
+        </v-menu>
+
         <!-- Bascule Thème Clair / Sombre -->
         <v-btn
-          :aria-label="isDark ? 'Passer en mode clair' : 'Passer en mode sombre'"
+          :aria-label="isDark ? t('nav.switchToLight') : t('nav.switchToDark')"
           color="secondary"
           data-testid="theme-toggle-btn"
           :icon="isDark ? 'mdi-weather-sunny' : 'mdi-weather-night'"
@@ -108,7 +155,7 @@
     >
       <v-list class="pa-3" nav>
         <v-list-subheader class="font-weight-bold">
-          NAVIGATION
+          {{ t('nav.heading') }}
         </v-list-subheader>
 
         <v-list-item
@@ -125,10 +172,28 @@
 
         <v-divider class="my-3" />
 
+        <v-list-subheader class="font-weight-bold">
+          {{ t('nav.language').toUpperCase() }}
+        </v-list-subheader>
+
+        <v-list-item
+          v-for="lang in SUPPORTED_LOCALES"
+          :key="lang.code"
+          :active="locale === lang.code"
+          color="primary"
+          :data-testid="`mobile-locale-${lang.code}`"
+          prepend-icon="mdi-translate"
+          rounded="lg"
+          :title="lang.name"
+          @click="changeLanguage(lang.code)"
+        />
+
+        <v-divider class="my-3" />
+
         <v-list-item
           :prepend-icon="isDark ? 'mdi-weather-sunny' : 'mdi-weather-night'"
           rounded="lg"
-          :title="isDark ? 'Thème clair (Papier)' : 'Thème sombre'"
+          :title="isDark ? t('nav.lightThemeLabel') : t('nav.darkThemeLabel')"
           @click="toggleTheme"
         />
       </v-list>
@@ -140,8 +205,7 @@
 
     <v-footer border="t" class="py-4 text-center d-block" color="surface">
       <div class="text-caption text-medium-emphasis">
-        <strong>ÉquaCroisées</strong> — Logiciel Libre distribué sous licence
-        <strong>GNU AGPL-3.0</strong> · Zéro publicité, zéro pistage, 100 % jouable hors-ligne &amp; imprimable.
+        <strong>{{ t('app.title') }}</strong> — {{ t('footer.licenseNotice') }}
       </div>
     </v-footer>
   </v-app>

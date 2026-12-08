@@ -1,5 +1,7 @@
 <script setup lang="ts">
+  import type { SupportedLocale } from '@/locales'
   import { computed, ref, watch } from 'vue'
+  import { useI18n } from 'vue-i18n'
   import CrossmathBoard from '@/components/CrossmathBoard.vue'
   import { createRandomSeed } from '@/engine/generator'
   import { DIFFICULTY_META, type PrecedenceMode } from '@/engine/types'
@@ -9,7 +11,10 @@
     generateBookletPdf,
   } from '@/pdf/pdfBooklet'
 
-  const title = ref('Cahier d\'ÉquaCroisées')
+  const { t, locale } = useI18n()
+
+  const title = ref(t('print.defaultBookletTitle'))
+  const hasCustomTitle = ref(false)
   const puzzlePageCount = ref<number>(3)
   const puzzlesPerPage = ref<1 | 2 | 4>(2)
   const difficultyMode = ref<DifficultySelection>('progressive')
@@ -29,33 +34,44 @@
     byteLength: number
   } | null>(null)
 
+  watch(locale, () => {
+    if (!hasCustomTitle.value) {
+      title.value = t('print.defaultBookletTitle')
+    }
+  })
+
+  function onTitleInput (val: string): void {
+    title.value = val
+    hasCustomTitle.value = true
+  }
+
   const quickPageCounts = [1, 2, 5, 10, 15, 20] as const
 
-  const difficultyChoices: Array<{ value: DifficultySelection, label: string }> = [
-    { value: 'progressive', label: 'Progressif (du Doux au Grand Maître)' },
-    { value: 'easy', label: 'Doux uniquement (Grilles 5×5)' },
-    { value: 'medium', label: 'Classique uniquement (Grilles 7×7)' },
-    { value: 'hard', label: 'Avancé uniquement (Grilles 9×9)' },
-    { value: 'expert', label: 'Grand Maître uniquement (Grilles 11×11)' },
-  ]
+  const difficultyChoices = computed<Array<{ value: DifficultySelection, label: string }>>(() => [
+    { value: 'progressive', label: t('difficulty.progressive') },
+    { value: 'easy', label: t('print.diffEasyOnly') },
+    { value: 'medium', label: t('print.diffMediumOnly') },
+    { value: 'hard', label: t('print.diffHardOnly') },
+    { value: 'expert', label: t('print.diffExpertOnly') },
+  ])
 
-  const layoutChoices: Array<{ value: 1 | 2 | 4, label: string, desc: string }> = [
+  const layoutChoices = computed<Array<{ value: 1 | 2 | 4, label: string, desc: string }>>(() => [
     {
       value: 1,
-      label: '1 grille par page (Gros Caractères)',
-      desc: 'Confort maximal pour écrire au stylo',
+      label: t('print.layout1Label'),
+      desc: t('print.layout1Desc'),
     },
     {
       value: 2,
-      label: '2 grilles par page (Format Classique)',
-      desc: 'Équilibre idéal lisibilité / papier',
+      label: t('print.layout2Label'),
+      desc: t('print.layout2Desc'),
     },
     {
       value: 4,
-      label: '4 grilles par page (Format Compact)',
-      desc: 'Idéal pour les grilles Doux ou Classique',
+      label: t('print.layout4Label'),
+      desc: t('print.layout4Desc'),
     },
-  ]
+  ])
 
   const clampedPages = computed<number>(() => {
     const num = Number(puzzlePageCount.value)
@@ -71,7 +87,6 @@
     return Math.max(1, Math.ceil(totalPuzzleCount.value / 12))
   })
 
-  // Generate up to 8 preview puzzles live so preview stays ultra-responsive even on 30-page booklets
   const previewPuzzles = computed(() => {
     const previewPages = Math.min(clampedPages.value, Math.max(1, Math.ceil(6 / puzzlesPerPage.value)))
     return buildBookletPuzzles({
@@ -106,6 +121,7 @@
       precedence: precedence.value,
       showNumberBank: showNumberBank.value,
       baseSeed: baseSeed.value,
+      locale: locale.value as SupportedLocale,
     })
   }
 
@@ -131,7 +147,10 @@
         solutionPages: booklet.solutionPages,
         byteLength: booklet.pdfBytes.byteLength,
       }
-      feedbackText.value = `Cahier PDF prêt (${booklet.puzzlePages} page(s) de grilles + ${booklet.solutionPages} page(s) de solutions) !`
+      feedbackText.value = t('print.readySnackbar', {
+        puzzlePages: booklet.puzzlePages,
+        solutionPages: booklet.solutionPages,
+      })
       feedbackSnackbar.value = true
     } finally {
       isGeneratingPdf.value = false
@@ -157,7 +176,7 @@
         solutionPages: booklet.solutionPages,
         byteLength: booklet.pdfBytes.byteLength,
       }
-      feedbackText.value = 'Ouverture du PDF pour impression...'
+      feedbackText.value = t('print.openingPrintSnackbar')
       feedbackSnackbar.value = true
     } finally {
       isGeneratingPdf.value = false
@@ -168,12 +187,12 @@
 <template>
   <v-container class="py-6" style="max-width: 1340px;">
     <div class="mb-6">
-      <h1 class="text-h4 font-weight-bold mb-1">
-        Cahier PDF à Imprimer
+      <h1 class="text-h4 font-weight-bold mb-1" data-testid="print-page-heading">
+        {{ t('print.pageTitle') }}
       </h1>
 
       <p class="text-body-1 text-medium-emphasis">
-        Générez un livret sur-mesure d'équations croisées (nombres et opérateurs à trouver) avec tous les corrigés regroupés à la fin du document.
+        {{ t('print.pageSubtitle') }}
       </p>
     </div>
 
@@ -182,22 +201,23 @@
       <v-col cols="12" lg="4" md="5">
         <v-card border class="pa-5" elevation="1" rounded="xl">
           <div class="text-h6 font-weight-bold mb-4">
-            Paramètres du cahier
+            {{ t('print.settingsHeading') }}
           </div>
 
           <v-text-field
-            v-model="title"
             class="mb-3"
             color="primary"
             data-testid="pdf-title-input"
             density="comfortable"
-            label="Titre imprimé en haut des pages"
+            :label="t('print.bookletTitleLabel')"
+            :model-value="title"
             prepend-inner-icon="mdi-format-title"
             variant="outlined"
+            @update:model-value="onTitleInput"
           />
 
           <div class="text-caption font-weight-bold text-medium-emphasis mb-2">
-            NOMBRE DE PAGES DE PUZZLES (HORS SOLUTIONS)
+            {{ t('print.pageCountSection') }}
           </div>
 
           <div class="d-flex flex-wrap ga-2 mb-3">
@@ -211,7 +231,7 @@
               :variant="clampedPages === count ? 'flat' : 'tonal'"
               @click="puzzlePageCount = count"
             >
-              {{ count }} {{ count > 1 ? 'pages' : 'page' }}
+              {{ count === 1 ? t('print.quickPageSingle', { count }) : t('print.quickPagePlural', { count }) }}
             </v-btn>
           </div>
 
@@ -221,8 +241,8 @@
             color="primary"
             data-testid="pdf-pages-input"
             density="comfortable"
-            hint="De 1 à 30 pages de grilles (+ page finale de solutions automatique)"
-            label="Nombre exact de pages de puzzles"
+            :hint="t('print.exactPagesHint')"
+            :label="t('print.exactPagesLabel')"
             max="30"
             min="1"
             persistent-hint
@@ -231,7 +251,7 @@
           />
 
           <div class="text-caption font-weight-bold text-medium-emphasis mt-4 mb-2">
-            TAILLE &amp; DISPOSITION PAR PAGE A4
+            {{ t('print.layoutSection') }}
           </div>
 
           <v-radio-group
@@ -265,12 +285,12 @@
             item-title="label"
             item-value="value"
             :items="difficultyChoices"
-            label="Difficulté des grilles"
+            :label="t('print.difficultySelectLabel')"
             variant="outlined"
           />
 
           <div class="text-caption font-weight-bold text-medium-emphasis mb-2">
-            RÈGLE DE PRIORITÉ IMPRIMÉE
+            {{ t('print.precedenceSection') }}
           </div>
 
           <v-btn-toggle
@@ -283,11 +303,11 @@
             variant="outlined"
           >
             <v-btn class="flex-1-1" data-testid="pdf-prec-standard" size="small" value="standard">
-              × et ÷ d'abord
+              {{ t('print.precStandardBtn') }}
             </v-btn>
 
             <v-btn class="flex-1-1" data-testid="pdf-prec-sequential" size="small" value="sequential">
-              Gauche → Droite
+              {{ t('print.precSequentialBtn') }}
             </v-btn>
           </v-btn-toggle>
 
@@ -296,7 +316,7 @@
             color="primary"
             density="compact"
             hide-details
-            label="Imprimer la réserve des nombres à cocher sous chaque grille"
+            :label="t('print.showBankSwitch')"
           />
 
           <!-- Résumé clair du document généré -->
@@ -307,23 +327,24 @@
             data-testid="pdf-summary-box"
           >
             <div class="text-body-2 font-weight-bold mb-1">
-              Récapitulatif du PDF A4 :
+              {{ t('print.summaryHeading') }}
             </div>
 
             <ul class="text-body-2 pl-4 text-medium-emphasis">
               <li>
-                <strong>{{ totalPuzzleCount }}</strong> grille{{ totalPuzzleCount > 1 ? 's' : '' }} sur
-                <strong>{{ clampedPages }}</strong> page{{ clampedPages > 1 ? 's' : '' }}
+                {{ t('print.summaryPuzzles', { puzzles: totalPuzzleCount, pages: clampedPages }) }}
               </li>
 
               <li>
-                <strong>{{ estimatedSolutionPages }}</strong>
-                {{ estimatedSolutionPages > 1 ? 'dernières pages dédiées' : 'dernière page dédiée' }}
-                aux <strong>solutions complètes</strong>
+                {{
+                  estimatedSolutionPages === 1
+                    ? t('print.summarySolutionsSingle')
+                    : t('print.summarySolutionsPlural', { pages: estimatedSolutionPages })
+                }}
               </li>
 
               <li>
-                Total à imprimer : <strong>{{ clampedPages + estimatedSolutionPages }} pages A4</strong>
+                {{ t('print.summaryTotal', { total: clampedPages + estimatedSolutionPages }) }}
               </li>
             </ul>
           </v-sheet>
@@ -341,7 +362,7 @@
             variant="flat"
             @click="downloadPdf"
           >
-            Télécharger le Cahier PDF
+            {{ t('print.downloadBtn') }}
           </v-btn>
 
           <div class="d-flex ga-2">
@@ -355,7 +376,7 @@
               variant="tonal"
               @click="openAndPrintPdf"
             >
-              Imprimer
+              {{ t('print.printBtn') }}
             </v-btn>
 
             <v-btn
@@ -367,7 +388,7 @@
               variant="tonal"
               @click="reshuffleBooklet"
             >
-              Mélanger
+              {{ t('print.shuffleBtn') }}
             </v-btn>
           </div>
 
@@ -381,8 +402,13 @@
             rounded="lg"
             variant="tonal"
           >
-            <strong>{{ lastGeneratedInfo.filename }}</strong> généré
-            ({{ lastGeneratedInfo.puzzlePages }} p. puzzles + {{ lastGeneratedInfo.solutionPages }} p. solutions).
+            {{
+              t('print.generatedConfirm', {
+                filename: lastGeneratedInfo.filename,
+                puzzlePages: lastGeneratedInfo.puzzlePages,
+                solutionPages: lastGeneratedInfo.solutionPages,
+              })
+            }}
           </v-alert>
         </v-card>
       </v-col>
@@ -393,11 +419,11 @@
           <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
             <div>
               <div class="text-h6 font-weight-bold">
-                Aperçu avant impression
+                {{ t('print.previewHeading') }}
               </div>
 
               <div class="text-caption text-medium-emphasis">
-                Série {{ baseSeed }} · Vectoriel haute netteté 600 DPI
+                {{ t('print.previewSub', { seed: baseSeed }) }}
               </div>
             </div>
 
@@ -410,11 +436,11 @@
               variant="outlined"
             >
               <v-btn data-testid="preview-tab-puzzles" size="small" value="puzzles">
-                Grilles à remplir
+                {{ t('print.tabPuzzles') }}
               </v-btn>
 
               <v-btn data-testid="preview-tab-solutions" size="small" value="solutions">
-                Solutions (fin de PDF)
+                {{ t('print.tabSolutions') }}
               </v-btn>
             </v-btn-toggle>
           </div>
@@ -433,7 +459,11 @@
               >
                 <div class="d-flex align-center justify-space-between mb-3">
                   <span class="font-weight-bold text-subtitle-2">
-                    {{ previewTab === 'solutions' ? `Solution n°${idx + 1}` : `Grille n°${idx + 1}` }}
+                    {{
+                      previewTab === 'solutions'
+                        ? t('print.cardSolutionTitle', { num: idx + 1 })
+                        : t('print.cardPuzzleTitle', { num: idx + 1 })
+                    }}
                   </span>
 
                   <v-chip
@@ -441,7 +471,7 @@
                     size="x-small"
                     variant="tonal"
                   >
-                    {{ DIFFICULTY_META[puz.difficulty].label }}
+                    {{ t(`difficulty.${puz.difficulty}.label`) }}
                   </v-chip>
                 </div>
 
@@ -456,7 +486,7 @@
                   class="mt-3 pa-2 rounded-lg text-caption text-center font-weight-medium"
                   style="background: rgba(var(--v-theme-on-surface), 0.04);"
                 >
-                  <strong>Nombres à placer :</strong>
+                  <strong>{{ t('print.bankLabel') }}</strong>
                   {{ puz.numberBank.join(' · ') }}
                 </div>
               </v-sheet>
@@ -467,8 +497,12 @@
             v-if="totalPuzzleCount > previewPuzzles.length"
             class="text-center text-body-2 text-medium-emphasis mt-4"
           >
-            Aperçu des {{ previewPuzzles.length }} premières grilles sur les
-            <strong>{{ totalPuzzleCount }}</strong> qui seront incluses dans le fichier PDF complet.
+            {{
+              t('print.morePuzzlesNote', {
+                shown: previewPuzzles.length,
+                total: totalPuzzleCount,
+              })
+            }}
           </div>
         </v-card>
       </v-col>

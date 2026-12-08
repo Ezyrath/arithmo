@@ -1,5 +1,7 @@
+import { useI18n } from 'vue-i18n'
 import { createVuetify } from 'vuetify'
-import { fr } from 'vuetify/locale'
+import { createVueI18nAdapter } from 'vuetify/locale/adapters/vue-i18n'
+import i18n from './i18n'
 import '@mdi/font/css/materialdesignicons.css'
 import 'vuetify/styles'
 
@@ -30,8 +32,7 @@ export default createVuetify({
       }
     : {},
   locale: {
-    locale: 'fr',
-    messages: { fr },
+    adapter: createVueI18nAdapter({ i18n, useI18n }),
   },
   theme: {
     defaultTheme: getInitialTheme(),

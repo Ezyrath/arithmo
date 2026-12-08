@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import type { GridCell, OperatorSymbol } from '@/engine/types'
   import { computed } from 'vue'
+  import { useI18n } from 'vue-i18n'
 
   const props = defineProps<{
     selectedCell: GridCell | null
@@ -17,14 +18,16 @@
     'clear': []
   }>()
 
+  const { t } = useI18n()
+
   const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'] as const
 
-  const operators: Array<{ symbol: OperatorSymbol, label: string }> = [
-    { symbol: '+', label: 'Plus' },
-    { symbol: '-', label: 'Moins' },
-    { symbol: '×', label: 'Fois' },
-    { symbol: '÷', label: 'Divisé' },
-  ]
+  const operators = computed<Array<{ symbol: OperatorSymbol, label: string }>>(() => [
+    { symbol: '+', label: t('keypad.opPlus') },
+    { symbol: '-', label: t('keypad.opMinus') },
+    { symbol: '×', label: t('keypad.opMul') },
+    { symbol: '÷', label: t('keypad.opDiv') },
+  ])
 
   const isOperatorSelected = computed(() => props.selectedCell?.kind === 'operator')
   const isNumberSelected = computed(() => props.selectedCell?.kind === 'number')
@@ -34,7 +37,7 @@
   <v-card border class="pa-4" elevation="1" rounded="xl">
     <div class="d-flex align-center justify-space-between mb-3">
       <div class="text-subtitle-1 font-weight-bold">
-        Clavier de saisie
+        {{ t('keypad.title') }}
       </div>
 
       <v-chip
@@ -43,7 +46,7 @@
         size="small"
         variant="tonal"
       >
-        {{ isOperatorSelected ? 'Case Opérateur (cercle)' : 'Case Nombre (carré)' }}
+        {{ isOperatorSelected ? t('keypad.selectedOperatorChip') : t('keypad.selectedNumberChip') }}
       </v-chip>
     </div>
 
@@ -53,7 +56,7 @@
       :class="isOperatorSelected ? 'keypad-focus-box' : 'keypad-subtle-box'"
     >
       <div class="text-caption font-weight-bold text-medium-emphasis mb-2">
-        OPÉRATEURS (POUR LES CASES RONDES)
+        {{ t('keypad.operatorsSection') }}
       </div>
 
       <div class="keypad-ops-grid">
@@ -86,7 +89,7 @@
       :class="isNumberSelected ? 'keypad-focus-box' : 'keypad-subtle-box'"
     >
       <div class="text-caption font-weight-bold text-medium-emphasis mb-2">
-        CHIFFRES (POUR LES CASES CARRÉES)
+        {{ t('keypad.digitsSection') }}
       </div>
 
       <div class="keypad-digits-grid">
@@ -106,7 +109,7 @@
         </v-btn>
 
         <v-btn
-          aria-label="Effacer le dernier chiffre"
+          :aria-label="t('keypad.backspaceAria')"
           color="secondary"
           data-testid="keypad-backspace"
           :disabled="disabled"
@@ -119,7 +122,7 @@
         </v-btn>
 
         <v-btn
-          aria-label="Vider la case"
+          :aria-label="t('keypad.clearAria')"
           color="error"
           data-testid="keypad-clear"
           :disabled="disabled"
@@ -129,7 +132,7 @@
           @click="emit('clear')"
         >
           <v-icon icon="mdi-eraser" start />
-          Vider
+          {{ t('keypad.clearBtn') }}
         </v-btn>
       </div>
     </div>
@@ -138,11 +141,11 @@
     <div v-if="showNumberBank && numberBankItems.length > 0" class="pt-1">
       <div class="d-flex align-center justify-space-between mb-2">
         <span class="text-caption font-weight-bold text-medium-emphasis">
-          RÉSERVE DES NOMBRES (CLIC DIRECT)
+          {{ t('keypad.bankSection') }}
         </span>
 
         <span class="text-caption text-medium-emphasis">
-          {{ numberBankItems.filter(i => !i.used).length }} restant(s)
+          {{ t('keypad.bankRemaining', { count: numberBankItems.filter(i => !i.used).length }) }}
         </span>
       </div>
 

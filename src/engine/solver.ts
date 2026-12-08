@@ -2,10 +2,12 @@ import type {
   CrossmathPuzzle,
   EquationDef,
   GridCell,
+  HintReason,
   HintSuggestion,
   OperatorSymbol,
   PrecedenceMode,
 } from './types'
+import i18n from '@/plugins/i18n'
 import { applyOperator, evaluateEquation } from './math'
 import { ALL_OPERATORS } from './types'
 
@@ -875,8 +877,46 @@ export function analyzePuzzleSolvability (
   }
 }
 
+export function formatHintExplanation (
+  hint: Omit<HintSuggestion, 'explanation'>,
+  translate: (key: string, params?: Record<string, unknown>) => string = (key, params) => i18n.global.t(key, params ?? {}),
+): string {
+  if (hint.reason === 'wrong_entry') {
+    return translate('hints.wrongEntry', { value: hint.enteredValue ?? '' })
+  }
+
+  const direction = hint.orientation === 'vertical'
+    ? translate('hints.dirVertical')
+    : translate('hints.dirHorizontal')
+
+  switch (hint.reason) {
+    case 'single_operator': {
+      return translate('hints.singleOperator', { direction, result: hint.expectedResult ?? '' })
+    }
+    case 'single_result': {
+      return translate('hints.singleResult', { direction })
+    }
+    case 'single_operand': {
+      return translate('hints.singleOperand', { direction, result: hint.expectedResult ?? '' })
+    }
+    case 'two_operators': {
+      return translate('hints.twoOperators', { direction, result: hint.expectedResult ?? '' })
+    }
+    case 'cross_deduction': {
+      return translate('hints.crossDeduction', { direction, result: hint.expectedResult ?? '' })
+    }
+  }
+}
+
+function buildHint (base: Omit<HintSuggestion, 'explanation'>): HintSuggestion {
+  return {
+    ...base,
+    explanation: formatHintExplanation(base),
+  }
+}
+
 /**
- * Computes a pedagogical, senior-friendly French hint based on the puzzle and current player inputs.
+ * Computes a pedagogical, senior-friendly hint based on the puzzle and current player inputs.
  */
 export function computeSmartHint (
   puzzle: CrossmathPuzzle,
@@ -901,19 +941,19 @@ export function computeSmartHint (
           || e.operatorCoords.some(c => c[0] === cell.row && c[1] === cell.col)
           || (e.resultCoord[0] === cell.row && e.resultCoord[1] === cell.col),
         )
-        return {
+        return buildHint({
           equationId: eq?.id ?? '',
           targetRow: cell.row,
           targetCol: cell.col,
           targetKind: cell.kind === 'number' ? 'number' : 'operator',
           solutionValue: expected,
-          explanation: `Attention : la valeur « ${raw} » saisie dans cette case est incorrecte. Vous pouvez la corriger avant de poursuivre.`,
-        }
+          reason: 'wrong_entry',
+          enteredValue: raw,
+        })
       }
     }
   }
 
-  // Helper to know if cell is effectively known (either fixed clue or correctly filled by player)
   const isCellKnown = (r: number, c: number): boolean => {
     const cell = puzzle.cells[r]![c]!
     if (!cell.hidden) {
@@ -935,37 +975,31 @@ export function computeSmartHint (
     if (missing.length === 1) {
       const m = missing[0]!
       const cell = puzzle.cells[m.coord[0]]![m.coord[1]]!
-      const dirLabel = eq.orientation === 'horizontal' ? 'cette ligne horizontale' : 'cette colonne verticale'
       const resVal = puzzle.cells[eq.resultCoord[0]]![eq.resultCoord[1]]!.solutionNumber!
 
       if (m.role === 'operator') {
-        return {
+        return buildHint({
           equationId: eq.id,
           targetRow: cell.row,
           targetCol: cell.col,
           targetKind: 'operator',
           solutionValue: cell.solutionOperator!,
-          explanation: `Regardez ${dirLabel} : tous les nombres sont connus, un seul signe d'opération (+, −, × ou ÷) permet d'obtenir ${resVal}.`,
-        }
+          reason: 'single_operator',
+          orientation: eq.orientation,
+          expectedResult: resVal,
+        })
       }
-      if (m.role === 'result') {
-        return {
-          equationId: eq.id,
-          targetRow: cell.row,
-          targetCol: cell.col,
-          targetKind: 'number',
-          solutionValue: String(cell.solutionNumber!),
-          explanation: `Dans ${dirLabel}, toute l'opération est complète : effectuez le calcul pour inscrire le résultat après « = ».`,
-        }
-      }
-      return {
+      const reason: HintReason = m.role === 'result' ? 'single_result' : 'single_operand'
+      return buildHint({
         equationId: eq.id,
         targetRow: cell.row,
         targetCol: cell.col,
         targetKind: 'number',
         solutionValue: String(cell.solutionNumber!),
-        explanation: `Il ne manque qu'un seul nombre dans ${dirLabel} pour atteindre le résultat ${resVal}.`,
-      }
+        reason,
+        orientation: eq.orientation,
+        expectedResult: resVal,
+      })
     }
   }
 
@@ -987,22 +1021,23 @@ export function computeSmartHint (
   }
 
   if (bestEq && bestMissing.length > 0) {
-    // Prefer revealing an operator first if one is missing, as it unlocks the equation cleanly
     const chosen = bestMissing.find(m => m.role === 'operator') ?? bestMissing[0]!
     const cell = puzzle.cells[chosen.coord[0]]![chosen.coord[1]]!
-    const dirLabel = bestEq.orientation === 'horizontal' ? 'cette ligne horizontale' : 'cette colonne verticale'
     const resVal = puzzle.cells[bestEq.resultCoord[0]]![bestEq.resultCoord[1]]!.solutionNumber!
+    const reason: HintReason = bestMissing.every(m => m.role === 'operator')
+      ? 'two_operators'
+      : 'cross_deduction'
 
-    return {
+    return buildHint({
       equationId: bestEq.id,
       targetRow: cell.row,
       targetCol: cell.col,
       targetKind: cell.kind === 'number' ? 'number' : 'operator',
       solutionValue: cell.kind === 'number' ? String(cell.solutionNumber!) : cell.solutionOperator!,
-      explanation: bestMissing.every(m => m.role === 'operator')
-        ? `Dans ${dirLabel}, tous les nombres sont déjà placés : testez la combinaison des deux signes qui donne exactement ${resVal}.`
-        : `Croisez ${dirLabel} (résultat ${resVal}) avec l'équation perpendiculaire pour déduire cette case.`,
-    }
+      reason,
+      orientation: bestEq.orientation,
+      expectedResult: resVal,
+    })
   }
 
   return null

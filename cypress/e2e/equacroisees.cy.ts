@@ -82,6 +82,38 @@ describe('ÉquaCroisées — End-to-End Verification', () => {
       .and('contain.text', '5 p. puzzles + 1 p. solutions')
   })
 
+  it('dynamically switches languages (FR / EN / ES / DE) across UI, live hints, PDF generator, and persists after reload', () => {
+    cy.visit('/?seed=CYPRESS-I18N-01&difficulty=easy&precedence=standard')
+
+    // Open a hint in French first
+    cy.get('[data-testid="hint-btn"]').click()
+    cy.get('[data-testid="hint-alert"]').invoke('text').should('match', /ligne|colonne/)
+
+    // Switch live to English and verify open hint & navigation translate immediately
+    cy.get('[data-testid="locale-switcher-btn"]').click()
+    cy.get('[data-testid="locale-option-en"]').click()
+    cy.get('html').should('have.attr', 'lang', 'en')
+    cy.get('[data-testid="nav-play"]').should('contain.text', 'Play Online')
+    cy.get('[data-testid="active-difficulty-chip"]').should('contain.text', 'Gentle')
+    cy.get('[data-testid="hint-alert"]').invoke('text').should('match', /row|column/)
+
+    // Switch to Deutsch and verify PDF Booklet page & generated localized filename
+    cy.get('[data-testid="locale-switcher-btn"]').click()
+    cy.get('[data-testid="locale-option-de"]').click()
+    cy.get('html').should('have.attr', 'lang', 'de')
+    cy.get('[data-testid="nav-print"]').click()
+    cy.get('[data-testid="print-page-heading"]').should('contain.text', 'PDF-Rätselheft')
+    cy.get('[data-testid="download-pdf-btn"]').click()
+    cy.get('[data-testid="pdf-generated-confirmation"]').should('contain.text', '-raetsel-')
+
+    // Switch to Español, reload, and verify persistence
+    cy.get('[data-testid="locale-switcher-btn"]').click()
+    cy.get('[data-testid="locale-option-es"]').click()
+    cy.reload()
+    cy.get('html').should('have.attr', 'lang', 'es')
+    cy.get('[data-testid="print-page-heading"]').should('contain.text', 'Cuaderno PDF')
+  })
+
   it('supports responsive mobile drawer navigation and displays the rules page', () => {
     cy.viewport(390, 844)
     cy.visit('/')
@@ -90,6 +122,6 @@ describe('ÉquaCroisées — End-to-End Verification', () => {
     cy.get('[data-testid="mobile-nav-rules"]').should('be.visible').click()
 
     cy.url().should('include', '/regles')
-    cy.contains('h1', 'Comment jouer à ÉquaCroisées ?').should('be.visible')
+    cy.get('[data-testid="rules-heading"]').should('contain.text', 'Comment jouer à ÉquaCroisées ?')
   })
 })

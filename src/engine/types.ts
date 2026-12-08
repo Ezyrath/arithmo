@@ -39,12 +39,24 @@ export interface CrossmathPuzzle {
   hiddenOperatorCount: number
 }
 
+export type HintReason
+  = | 'wrong_entry'
+    | 'single_operator'
+    | 'single_result'
+    | 'single_operand'
+    | 'two_operators'
+    | 'cross_deduction'
+
 export interface HintSuggestion {
   equationId: string
   targetRow: number
   targetCol: number
   targetKind: 'number' | 'operator'
   solutionValue: string
+  reason: HintReason
+  orientation?: 'horizontal' | 'vertical'
+  enteredValue?: string
+  expectedResult?: number
   explanation: string
 }
 

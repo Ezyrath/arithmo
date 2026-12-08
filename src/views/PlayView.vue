@@ -1,12 +1,15 @@
 <script setup lang="ts">
   import { computed, onMounted, onUnmounted, ref } from 'vue'
+  import { useI18n } from 'vue-i18n'
   import { useRoute, useRouter } from 'vue-router'
   import CrossmathBoard from '@/components/CrossmathBoard.vue'
   import GameKeypad from '@/components/GameKeypad.vue'
   import { normalizeOperatorInput } from '@/engine/math'
+  import { formatHintExplanation } from '@/engine/solver'
   import { DIFFICULTY_META, type DifficultyLevel, type PrecedenceMode } from '@/engine/types'
   import { useGameStore, type ZoomComfort } from '@/stores/gameStore'
 
+  const { t } = useI18n()
   const store = useGameStore()
   const route = useRoute()
   const router = useRouter()
@@ -23,6 +26,20 @@
   })
 
   const currentDiffMeta = computed(() => DIFFICULTY_META[store.puzzle.difficulty])
+
+  const localizedHintText = computed<string>(() => {
+    if (!store.activeHint) {
+      return ''
+    }
+    return formatHintExplanation(store.activeHint, (key, params) => t(key, params ?? {}))
+  })
+
+  const localizedVerifyText = computed<string>(() => {
+    if (!store.statusBanner) {
+      return ''
+    }
+    return t(store.statusBanner.key, { count: store.statusBanner.count ?? 0 })
+  })
 
   let timerHandle: ReturnType<typeof setInterval> | null = null
 
@@ -127,9 +144,9 @@
     url.searchParams.set('precedence', store.puzzle.precedence)
     try {
       await navigator.clipboard.writeText(url.toString())
-      shareMessage.value = 'Lien de cette grille copié ! Vous pouvez l\'envoyer pour jouer la même grille.'
+      shareMessage.value = t('play.shareCopied')
     } catch {
-      shareMessage.value = `Code de grille : ${store.puzzle.seed}`
+      shareMessage.value = t('play.shareCodeFallback', { seed: store.puzzle.seed })
     }
     shareSnackbar.value = true
   }
@@ -153,11 +170,11 @@
     }
   })
 
-  const zoomOptions: Array<{ value: ZoomComfort, label: string }> = [
-    { value: 'normal', label: 'Normale' },
-    { value: 'large', label: 'Grande' },
-    { value: 'xlarge', label: 'Très grande' },
-  ]
+  const zoomOptions = computed<Array<{ value: ZoomComfort, label: string }>>(() => [
+    { value: 'normal', label: t('play.zoomNormal') },
+    { value: 'large', label: t('play.zoomLarge') },
+    { value: 'xlarge', label: t('play.zoomXlarge') },
+  ])
 </script>
 
 <template>
@@ -167,7 +184,7 @@
       <div class="d-flex flex-wrap align-center justify-space-between ga-3">
         <div class="d-flex flex-wrap align-center ga-2">
           <span class="text-subtitle-2 font-weight-bold text-medium-emphasis mr-1">
-            Difficulté :
+            {{ t('play.difficultyLabel') }}
           </span>
 
           <v-btn
@@ -180,7 +197,7 @@
             :variant="store.difficulty === diff && !store.isDailyMode ? 'flat' : 'tonal'"
             @click="changeDifficulty(diff)"
           >
-            {{ DIFFICULTY_META[diff].shortLabel }}
+            {{ t(`difficulty.${diff}.shortLabel`) }}
             <span class="text-caption ml-1 opacity-80">({{ DIFFICULTY_META[diff].gridLabel }})</span>
           </v-btn>
         </div>
@@ -195,7 +212,7 @@
             :variant="store.isDailyMode ? 'flat' : 'tonal'"
             @click="launchDailyChallenge"
           >
-            Grille du Jour
+            {{ t('play.dailyChallenge') }}
           </v-btn>
 
           <v-btn
@@ -207,7 +224,7 @@
             variant="flat"
             @click="launchNewRandomGrid"
           >
-            Nouvelle grille
+            {{ t('play.newGrid') }}
           </v-btn>
         </div>
       </div>
@@ -226,7 +243,13 @@
                 size="default"
                 variant="tonal"
               >
-                <strong>{{ store.isDailyMode ? `Défi du Jour · ${currentDiffMeta.shortLabel}` : currentDiffMeta.label }}</strong>
+                <strong>
+                  {{
+                    store.isDailyMode
+                      ? t('play.dailyBadge', { difficulty: t(`difficulty.${store.puzzle.difficulty}.shortLabel`) })
+                      : t(`difficulty.${store.puzzle.difficulty}.label`)
+                  }}
+                </strong>
               </v-chip>
 
               <v-chip
@@ -234,7 +257,12 @@
                 size="small"
                 variant="tonal"
               >
-                {{ store.puzzle.hiddenNumberCount }} nombres &amp; {{ store.puzzle.hiddenOperatorCount }} signes à trouver
+                {{
+                  t('play.cellsToFind', {
+                    numbers: store.puzzle.hiddenNumberCount,
+                    operators: store.puzzle.hiddenOperatorCount,
+                  })
+                }}
               </v-chip>
             </div>
 
@@ -250,7 +278,7 @@
               </v-chip>
 
               <v-btn
-                :aria-label="store.showTimer ? 'Masquer le chronomètre' : 'Afficher le chronomètre'"
+                :aria-label="store.showTimer ? t('play.hideTimer') : t('play.showTimer')"
                 color="secondary"
                 density="comfortable"
                 :icon="store.showTimer ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
@@ -268,7 +296,7 @@
                 variant="tonal"
                 @click="copyShareLink"
               >
-                Partager ({{ store.puzzle.seed }})
+                {{ t('play.shareBtn', { seed: store.puzzle.seed }) }}
               </v-btn>
             </div>
           </div>
@@ -284,13 +312,13 @@
 
               <span class="text-body-2" data-testid="precedence-banner">
                 <template v-if="store.puzzle.precedence === 'standard'">
-                  <strong>Règle active : Priorité mathématique</strong> —
-                  les multiplications (<strong>×</strong>) et divisions (<strong>÷</strong>) se calculent avant <strong>+</strong> et <strong>-</strong>.
+                  <strong>{{ t('play.ruleStandardTitle') }}</strong> —
+                  {{ t('play.ruleStandardDesc') }}
                 </template>
 
                 <template v-else>
-                  <strong>Règle active : Ordre de lecture</strong> —
-                  calcul étape par étape de gauche à droite et de haut en bas.
+                  <strong>{{ t('play.ruleSequentialTitle') }}</strong> —
+                  {{ t('play.ruleSequentialDesc') }}
                 </template>
               </span>
             </div>
@@ -305,11 +333,11 @@
               @update:model-value="(val: PrecedenceMode) => val && changePrecedence(val)"
             >
               <v-btn data-testid="precedence-standard-btn" size="small" value="standard">
-                ×/÷ d'abord
+                {{ t('play.precStandardShort') }}
               </v-btn>
 
               <v-btn data-testid="precedence-sequential-btn" size="small" value="sequential">
-                Gauche → Droite
+                {{ t('play.precSequentialShort') }}
               </v-btn>
             </v-btn-toggle>
           </v-sheet>
@@ -317,8 +345,17 @@
           <!-- Barre de progression -->
           <div class="mb-4">
             <div class="d-flex justify-space-between text-caption font-weight-medium text-medium-emphasis mb-1">
-              <span>Avancement de la grille</span>
-              <span data-testid="progress-label">{{ store.filledCount }} / {{ store.totalHiddenCount }} cases ({{ store.progressPercent }}%)</span>
+              <span>{{ t('play.progressTitle') }}</span>
+
+              <span data-testid="progress-label">
+                {{
+                  t('play.progressStats', {
+                    filled: store.filledCount,
+                    total: store.totalHiddenCount,
+                    percent: store.progressPercent,
+                  })
+                }}
+              </span>
             </div>
 
             <v-progress-linear
@@ -342,12 +379,11 @@
             variant="tonal"
           >
             <div class="text-h6 font-weight-bold mb-1">
-              Bravo ! Toutes les équations croisées sont résolues !
+              {{ t('play.victoryTitle') }}
             </div>
 
             <div class="text-body-2 mb-3">
-              Grille terminée en <strong>{{ formattedTime }}</strong>.
-              Vous avez désormais résolu <strong>{{ store.stats.totalSolved }}</strong> grille{{ store.stats.totalSolved > 1 ? 's' : '' }} au total.
+              {{ t('play.victoryBody', { time: formattedTime, total: store.stats.totalSolved }) }}
             </div>
 
             <div class="d-flex flex-wrap ga-2">
@@ -359,7 +395,7 @@
                 variant="flat"
                 @click="launchNewRandomGrid"
               >
-                Jouer une nouvelle grille
+                {{ t('play.victoryPlayNext') }}
               </v-btn>
 
               <v-btn
@@ -369,7 +405,7 @@
                 to="/imprimer"
                 variant="tonal"
               >
-                Créer un cahier PDF
+                {{ t('play.victoryCreatePdf') }}
               </v-btn>
             </div>
           </v-alert>
@@ -386,7 +422,7 @@
             variant="tonal"
           >
             <div class="text-body-1 font-weight-medium mb-2">
-              {{ store.activeHint.explanation }}
+              {{ localizedHintText }}
             </div>
 
             <div class="d-flex flex-wrap ga-2">
@@ -399,7 +435,11 @@
                 variant="flat"
                 @click="store.revealActiveHint()"
               >
-                Révéler cette case ({{ store.activeHint.targetKind === 'operator' ? 'signe' : 'nombre' }})
+                {{
+                  store.activeHint.targetKind === 'operator'
+                    ? t('play.revealHintOperator')
+                    : t('play.revealHintNumber')
+                }}
               </v-btn>
 
               <v-btn
@@ -409,7 +449,7 @@
                 variant="text"
                 @click="store.dismissHint()"
               >
-                J'ai compris, fermer
+                {{ t('play.dismissHint') }}
               </v-btn>
             </div>
           </v-alert>
@@ -425,7 +465,7 @@
             variant="tonal"
             @click:close="store.statusBanner = null"
           >
-            {{ store.statusBanner.text }}
+            {{ localizedVerifyText }}
           </v-alert>
 
           <!-- Plateau de jeu interactif -->
@@ -443,11 +483,11 @@
           <!-- Légende visuelle rapide sous la grille -->
           <div class="d-flex flex-wrap justify-center ga-4 mt-4 text-caption text-medium-emphasis">
             <span class="d-flex align-center ga-1">
-              <span class="legend-square" /> Case carrée = Nombre
+              <span class="legend-square" /> {{ t('play.legendSquare') }}
             </span>
 
             <span class="d-flex align-center ga-1">
-              <span class="legend-circle" /> Case ronde = Opérateur (+, -, ×, ÷)
+              <span class="legend-circle" /> {{ t('play.legendCircle') }}
             </span>
           </div>
         </v-card>
@@ -458,7 +498,7 @@
         <!-- Barre d'outils d'aide -->
         <v-card border class="pa-4 mb-4" elevation="1" rounded="xl">
           <div class="text-subtitle-1 font-weight-bold mb-3">
-            Aides &amp; Actions
+            {{ t('play.toolsHeading') }}
           </div>
 
           <div class="d-grid-tools mb-2">
@@ -473,7 +513,7 @@
               variant="tonal"
               @click="store.requestHint()"
             >
-              Coup de pouce
+              {{ t('play.hintBtn') }}
             </v-btn>
 
             <v-btn
@@ -487,7 +527,7 @@
               variant="tonal"
               @click="store.verifyCurrentEntries()"
             >
-              Vérifier
+              {{ t('play.verifyBtn') }}
             </v-btn>
           </div>
 
@@ -503,7 +543,7 @@
               variant="tonal"
               @click="store.undo()"
             >
-              Annuler
+              {{ t('play.undoBtn') }}
             </v-btn>
 
             <v-btn
@@ -517,7 +557,7 @@
               variant="tonal"
               @click="store.redo()"
             >
-              Rétablir
+              {{ t('play.redoBtn') }}
             </v-btn>
 
             <v-btn
@@ -530,7 +570,7 @@
               variant="tonal"
               @click="store.resetCurrentGrid()"
             >
-              Vider tout
+              {{ t('play.resetBtn') }}
             </v-btn>
           </div>
         </v-card>
@@ -552,11 +592,11 @@
         <!-- Réglages de confort visuel & Statistiques -->
         <v-card border class="pa-4" elevation="1" rounded="xl">
           <div class="text-subtitle-1 font-weight-bold mb-3">
-            Confort visuel &amp; Options
+            {{ t('play.comfortHeading') }}
           </div>
 
           <div class="text-caption font-weight-bold text-medium-emphasis mb-1">
-            TAILLE DES CASES
+            {{ t('play.cellSizeLabel') }}
           </div>
 
           <v-btn-toggle
@@ -586,7 +626,7 @@
             data-testid="toggle-bank-switch"
             density="compact"
             hide-details
-            label="Afficher la réserve des nombres"
+            :label="t('play.showNumberBankSwitch')"
             :model-value="store.showNumberBank"
             @update:model-value="store.toggleNumberBank()"
           />
@@ -597,7 +637,7 @@
             data-testid="toggle-live-switch"
             density="compact"
             hide-details
-            label="Colorer les lignes complètes justes"
+            :label="t('play.liveValidationSwitch')"
             :model-value="store.liveValidation"
             @update:model-value="store.toggleLiveValidation()"
           />
@@ -605,7 +645,7 @@
           <v-divider class="my-3" />
 
           <div class="d-flex align-center justify-space-between text-body-2">
-            <span class="text-medium-emphasis">Grilles résolues :</span>
+            <span class="text-medium-emphasis">{{ t('play.solvedGridsCount') }}</span>
 
             <v-chip color="success" data-testid="total-solved-chip" size="small" variant="tonal">
               <strong>{{ store.stats.totalSolved }}</strong>

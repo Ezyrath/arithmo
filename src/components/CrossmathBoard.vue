@@ -2,6 +2,7 @@
   import type { CrossmathPuzzle, GridCell } from '@/engine/types'
   import type { ZoomComfort } from '@/stores/gameStore'
   import { computed } from 'vue'
+  import { useI18n } from 'vue-i18n'
 
   const props = withDefaults(defineProps<{
     puzzle: CrossmathPuzzle
@@ -29,6 +30,8 @@
   const emit = defineEmits<{
     'select-cell': [row: number, col: number]
   }>()
+
+  const { t } = useI18n()
 
   const baseCellPx = computed<number>(() => {
     if (!props.interactive) {
@@ -113,7 +116,7 @@
         <div
           v-for="cell in row"
           :key="cell.key"
-          :aria-label="`Case ligne ${cell.row + 1} colonne ${cell.col + 1}`"
+          :aria-label="t('play.cellAriaLabel', { row: cell.row + 1, col: cell.col + 1 })"
           class="cm-cell"
           :class="getCellClasses(cell)"
           :data-cell-hidden="cell.hidden ? 'true' : 'false'"

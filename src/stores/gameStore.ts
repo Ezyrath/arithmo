@@ -141,7 +141,11 @@ export const useGameStore = defineStore('game', () => {
 
   const activeHint = ref<HintSuggestion | null>(null)
   const checkedErrors = ref<Record<string, boolean>>({})
-  const statusBanner = ref<{ text: string, color: 'info' | 'success' | 'warning' | 'error' } | null>(null)
+  const statusBanner = ref<{
+    key: 'verify.empty' | 'verify.allCorrect' | 'verify.hasErrors'
+    count?: number
+    color: 'info' | 'success' | 'warning' | 'error'
+  } | null>(null)
   const stats = ref<PlayerStats>(loadStats())
 
   function persistPrefs (): void {
@@ -678,7 +682,7 @@ export const useGameStore = defineStore('game', () => {
 
     if (filled === 0) {
       statusBanner.value = {
-        text: 'Aucune case n\'est encore remplie. Cliquez sur une case blanche pour commencer !',
+        key: 'verify.empty',
         color: 'info',
       }
       return
@@ -686,11 +690,13 @@ export const useGameStore = defineStore('game', () => {
 
     statusBanner.value = wrong === 0
       ? {
-          text: `Tout est parfaitement exact sur vos ${filled} case${filled > 1 ? 's' : ''} remplie${filled > 1 ? 's' : ''} ! Continuez ainsi.`,
+          key: 'verify.allCorrect',
+          count: filled,
           color: 'success',
         }
       : {
-          text: `${wrong} case${wrong > 1 ? 's comportent' : ' comporte'} une erreur (entourée${wrong > 1 ? 's' : ''} en rouge).`,
+          key: 'verify.hasErrors',
+          count: wrong,
           color: 'warning',
         }
   }
