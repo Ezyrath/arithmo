@@ -489,7 +489,7 @@ export function generateBookletPdf (
   const arrayBuf = doc.output('arraybuffer')
   const pdfBytes = new Uint8Array(arrayBuf)
   const dateSlug = new Date().toISOString().slice(0, 10)
-  const filename = `equacroisees-${config.difficultyMode}-${puzzles.length}-${dict.print.filenameSlug}-${dateSlug}.pdf`
+  const filename = `arithmo-${config.difficultyMode}-${puzzles.length}-${dict.print.filenameSlug}-${dateSlug}.pdf`
 
   return {
     puzzles,

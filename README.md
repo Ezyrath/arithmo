@@ -1,6 +1,6 @@
-# ÉquaCroisées
+# Arithmo
 
-**ÉquaCroisées** est une application web libre de jeux mathématiques inspirée du *Crossmath* (*calculs croisés*), enrichie d'une mécanique centrale : **les nombres ET les opérateurs (`+`, `-`, `×`, `÷`) sont à déduire**.
+**Arithmo** est une application web libre de jeux mathématiques inspirée du *Crossmath* (*calculs croisés*), enrichie d'une mécanique centrale : **les nombres ET les opérateurs (`+`, `-`, `×`, `÷`) sont à déduire**.
 
 Conçue spécialement pour offrir un confort de lecture optimal (notamment pour les seniors), l'application fonctionne **100 % hors-ligne sans compte requis**, aussi bien pour **jouer en direct** que pour **générer des cahiers PDF vectoriels à imprimer** avec les corrigés regroupés en fin de document.
 

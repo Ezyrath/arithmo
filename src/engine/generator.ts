@@ -745,7 +745,7 @@ export function createDailySeed (
   return `JOUR-${iso}-${difficulty}-${precedence}`
 }
 
-export function createRandomSeed (prefix = 'EQ'): string {
+export function createRandomSeed (prefix = 'AR'): string {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
   let code = ''
   for (let i = 0; i < 6; i++) {

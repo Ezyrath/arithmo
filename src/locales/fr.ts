@@ -2,9 +2,9 @@ import type { AppMessageSchema } from './schema'
 
 const fr: AppMessageSchema = {
   app: {
-    title: 'ÉquaCroisées',
+    title: 'Arithmo',
     tagline: 'Nombres & Opérateurs Croisés',
-    documentTitle: 'ÉquaCroisées — Nombres & Opérateurs Croisés',
+    documentTitle: 'Arithmo — Nombres & Opérateurs Croisés',
   },
   nav: {
     heading: 'NAVIGATION',
@@ -123,7 +123,7 @@ const fr: AppMessageSchema = {
     pageTitle: 'Cahier PDF à Imprimer',
     pageSubtitle: 'Générez un livret sur-mesure d\'équations croisées (nombres et opérateurs à trouver) avec tous les corrigés regroupés à la fin du document.',
     settingsHeading: 'Paramètres du cahier',
-    defaultBookletTitle: 'Cahier d\'ÉquaCroisées',
+    defaultBookletTitle: 'Cahier Arithmo',
     bookletTitleLabel: 'Titre imprimé en haut des pages',
     pageCountSection: 'NOMBRE DE PAGES DE PUZZLES (HORS SOLUTIONS)',
     quickPageSingle: '{count} page',
@@ -179,13 +179,13 @@ const fr: AppMessageSchema = {
       puzzlePageBadge: 'Grilles - Page {current} / {total} (Solutions en fin de document)',
       singleSolutionPageBadge: 'Dernière page - Toutes les solutions',
       multiSolutionPageBadge: 'Corrigés - Page {current} / {total}',
-      footerPage: 'ÉquaCroisées - Page {current} sur {total}',
-      footerSolutionsPage: 'ÉquaCroisées - Corrigés - Page {current} sur {total}',
+      footerPage: 'Arithmo - Page {current} sur {total}',
+      footerSolutionsPage: 'Arithmo - Corrigés - Page {current} sur {total}',
     },
   },
   rules: {
-    title: 'Comment jouer à ÉquaCroisées ?',
-    intro: 'ÉquaCroisées revisite les mots croisés avec des opérations mathématiques : vous devez retrouver aussi bien les nombres manquants que les opérateurs (+, -, ×, ÷) !',
+    title: 'Comment jouer à Arithmo ?',
+    intro: 'Arithmo revisite les mots croisés avec des opérations mathématiques : vous devez retrouver aussi bien les nombres manquants que les opérateurs (+, -, ×, ÷) !',
     card1Title: '1. Deux formes de cases à remplir',
     card1Intro: 'Pour que tout soit immédiatement lisible à l\'écran comme sur papier imprimé, chaque type de case a sa propre forme :',
     card1BulletSquare: 'Les cases carrées accueillent uniquement des nombres entiers positifs (ex. 4, 12, 36).',

@@ -44,9 +44,9 @@ interface SavedPrefsPayload {
   liveValidation: boolean
 }
 
-const SESSION_STORAGE_KEY = 'equacroisees_session_v1'
-const PREFS_STORAGE_KEY = 'equacroisees_prefs_v1'
-const STATS_STORAGE_KEY = 'equacroisees_stats_v1'
+const SESSION_STORAGE_KEY = 'arithmo_session_v1'
+const PREFS_STORAGE_KEY = 'arithmo_prefs_v1'
+const STATS_STORAGE_KEY = 'arithmo_stats_v1'
 
 function loadPrefs (): SavedPrefsPayload {
   const defaults: SavedPrefsPayload = {

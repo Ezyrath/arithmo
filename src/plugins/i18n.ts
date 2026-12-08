@@ -12,7 +12,7 @@ import {
   type SupportedLocale,
 } from '@/locales'
 
-export const LOCALE_STORAGE_KEY = 'equacroisees_locale'
+export const LOCALE_STORAGE_KEY = 'arithmo_locale'
 
 export function getInitialLocale (): SupportedLocale {
   if (typeof window === 'undefined') {

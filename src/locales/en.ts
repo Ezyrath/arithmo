@@ -2,9 +2,9 @@ import type { AppMessageSchema } from './schema'
 
 const en: AppMessageSchema = {
   app: {
-    title: 'ÉquaCroisées',
+    title: 'Arithmo',
     tagline: 'Crossed Numbers & Operators',
-    documentTitle: 'ÉquaCroisées — Crossed Numbers & Operators',
+    documentTitle: 'Arithmo — Crossed Numbers & Operators',
   },
   nav: {
     heading: 'NAVIGATION',
@@ -123,7 +123,7 @@ const en: AppMessageSchema = {
     pageTitle: 'Printable PDF Booklet',
     pageSubtitle: 'Generate a custom booklet of crossed equations (both numbers and operators to find) with all solutions grouped on the final page(s).',
     settingsHeading: 'Booklet Settings',
-    defaultBookletTitle: 'ÉquaCroisées Puzzle Booklet',
+    defaultBookletTitle: 'Arithmo Puzzle Booklet',
     bookletTitleLabel: 'Title printed at the top of each page',
     pageCountSection: 'NUMBER OF PUZZLE PAGES (EXCLUDING SOLUTIONS)',
     quickPageSingle: '{count} page',
@@ -179,13 +179,13 @@ const en: AppMessageSchema = {
       puzzlePageBadge: 'Puzzles - Page {current} / {total} (Solutions at end of booklet)',
       singleSolutionPageBadge: 'Final page - All solutions',
       multiSolutionPageBadge: 'Solutions - Page {current} / {total}',
-      footerPage: 'ÉquaCroisées - Page {current} of {total}',
-      footerSolutionsPage: 'ÉquaCroisées - Solutions - Page {current} of {total}',
+      footerPage: 'Arithmo - Page {current} of {total}',
+      footerSolutionsPage: 'Arithmo - Solutions - Page {current} of {total}',
     },
   },
   rules: {
-    title: 'How to play ÉquaCroisées?',
-    intro: 'ÉquaCroisées reimagines crosswords with arithmetic equations: you deduce both missing numbers and missing operators (+, -, ×, ÷)!',
+    title: 'How to play Arithmo?',
+    intro: 'Arithmo reimagines crosswords with arithmetic equations: you deduce both missing numbers and missing operators (+, -, ×, ÷)!',
     card1Title: '1. Two distinct cell shapes',
     card1Intro: 'For instant clarity on screen and on black-and-white paper, each cell type has its own shape:',
     card1BulletSquare: 'Square cells only hold positive whole numbers (e.g. 4, 12, 36).',

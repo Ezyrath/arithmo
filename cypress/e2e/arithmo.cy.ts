@@ -1,4 +1,4 @@
-describe('ÉquaCroisées — End-to-End Verification', () => {
+describe('Arithmo — End-to-End Verification', () => {
   beforeEach(() => {
     cy.clearLocalStorage()
   })
@@ -122,6 +122,6 @@ describe('ÉquaCroisées — End-to-End Verification', () => {
     cy.get('[data-testid="mobile-nav-rules"]').should('be.visible').click()
 
     cy.url().should('include', '/regles')
-    cy.get('[data-testid="rules-heading"]').should('contain.text', 'Comment jouer à ÉquaCroisées ?')
+    cy.get('[data-testid="rules-heading"]').should('contain.text', 'Comment jouer à Arithmo ?')
   })
 })

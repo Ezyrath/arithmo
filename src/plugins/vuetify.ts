@@ -5,7 +5,7 @@ import i18n from './i18n'
 import '@mdi/font/css/materialdesignicons.css'
 import 'vuetify/styles'
 
-export const THEME_STORAGE_KEY = 'equacroisees_theme'
+export const THEME_STORAGE_KEY = 'arithmo_theme'
 
 export function getInitialTheme (): 'dark' | 'light' {
   if (typeof window === 'undefined') {

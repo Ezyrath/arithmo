@@ -2,9 +2,9 @@ import type { AppMessageSchema } from './schema'
 
 const es: AppMessageSchema = {
   app: {
-    title: 'ÉquaCroisées',
+    title: 'Arithmo',
     tagline: 'Números y Operadores Cruzados',
-    documentTitle: 'ÉquaCroisées — Números y Operadores Cruzados',
+    documentTitle: 'Arithmo — Números y Operadores Cruzados',
   },
   nav: {
     heading: 'NAVEGACIÓN',
@@ -123,7 +123,7 @@ const es: AppMessageSchema = {
     pageTitle: 'Cuaderno PDF para Imprimir',
     pageSubtitle: 'Genera un cuaderno a medida de ecuaciones cruzadas (números y operadores por descubrir) con todas las soluciones reunidas al final del documento.',
     settingsHeading: 'Parámetros del cuaderno',
-    defaultBookletTitle: 'Cuaderno de ÉquaCroisées',
+    defaultBookletTitle: 'Cuaderno Arithmo',
     bookletTitleLabel: 'Título impreso en la parte superior',
     pageCountSection: 'NÚMERO DE PÁGINAS DE PASATIEMPOS (SIN SOLUCIONES)',
     quickPageSingle: '{count} página',
@@ -179,13 +179,13 @@ const es: AppMessageSchema = {
       puzzlePageBadge: 'Cuadrículas - Página {current} / {total} (Soluciones al final)',
       singleSolutionPageBadge: 'Última página - Todas las soluciones',
       multiSolutionPageBadge: 'Soluciones - Página {current} / {total}',
-      footerPage: 'ÉquaCroisées - Página {current} de {total}',
-      footerSolutionsPage: 'ÉquaCroisées - Soluciones - Página {current} de {total}',
+      footerPage: 'Arithmo - Página {current} de {total}',
+      footerSolutionsPage: 'Arithmo - Soluciones - Página {current} de {total}',
     },
   },
   rules: {
-    title: '¿Cómo jugar a ÉquaCroisées?',
-    intro: 'ÉquaCroisées reinventa los crucigramas con operaciones matemáticas: ¡debes descubrir tanto los números que faltan como los operadores (+, -, ×, ÷)!',
+    title: '¿Cómo jugar a Arithmo?',
+    intro: 'Arithmo reinventa los crucigramas con operaciones matemáticas: ¡debes descubrir tanto los números que faltan como los operadores (+, -, ×, ÷)!',
     card1Title: '1. Dos formas de casillas distintas',
     card1Intro: 'Para distinguirlo al instante en pantalla o en papel impreso, cada tipo de casilla tiene su propia forma:',
     card1BulletSquare: 'Las casillas cuadradas solo contienen números enteros positivos (ej. 4, 12, 36).',

@@ -8,7 +8,7 @@ import {
 describe('Vector PDF Booklet Generator', () => {
   it('generates a multi-page PDF booklet with solutions appended on the final page', () => {
     const booklet = generateBookletPdf({
-      title: 'Cahier d’ÉquaCroisées de Grand-Père',
+      title: 'Cahier Arithmo de Grand-Père',
       puzzlePageCount: 3,
       puzzlesPerPage: 2,
       difficultyMode: 'progressive',
@@ -36,6 +36,6 @@ describe('Vector PDF Booklet Generator', () => {
   })
 
   it('sanitizes non-WinAnsi typographic punctuation for clean jsPDF rendering', () => {
-    expect(sanitizePdfText('5 − 3 — Cahier d’ÉquaCroisées…')).toBe('5 - 3 - Cahier d\'ÉquaCroisées...')
+    expect(sanitizePdfText('5 − 3 — Cahier d’Arithmo…')).toBe('5 - 3 - Cahier d\'Arithmo...')
   })
 })

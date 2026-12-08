@@ -2,9 +2,9 @@ import type { AppMessageSchema } from './schema'
 
 const de: AppMessageSchema = {
   app: {
-    title: 'ÉquaCroisées',
+    title: 'Arithmo',
     tagline: 'Gekreuzte Zahlen & Operatoren',
-    documentTitle: 'ÉquaCroisées — Gekreuzte Zahlen & Operatoren',
+    documentTitle: 'Arithmo — Gekreuzte Zahlen & Operatoren',
   },
   nav: {
     heading: 'NAVIGATION',
@@ -123,7 +123,7 @@ const de: AppMessageSchema = {
     pageTitle: 'PDF-Rätselheft zum Ausdrucken',
     pageSubtitle: 'Erstellen Sie ein individuelles Heft mit gekreuzten Gleichungen (Zahlen und Operatoren gesucht) inklusive aller Lösungen auf der letzten Seite.',
     settingsHeading: 'Heft-Einstellungen',
-    defaultBookletTitle: 'ÉquaCroisées Rätselheft',
+    defaultBookletTitle: 'Arithmo Rätselheft',
     bookletTitleLabel: 'Titel oben auf jeder Seite',
     pageCountSection: 'ANZAHL DER RÄTSELSEITEN (OHNE LÖSUNGEN)',
     quickPageSingle: '{count} Seite',
@@ -179,13 +179,13 @@ const de: AppMessageSchema = {
       puzzlePageBadge: 'Rätsel - Seite {current} / {total} (Lösungen am Ende)',
       singleSolutionPageBadge: 'Letzte Seite - Alle Lösungen',
       multiSolutionPageBadge: 'Lösungen - Seite {current} / {total}',
-      footerPage: 'ÉquaCroisées - Seite {current} von {total}',
-      footerSolutionsPage: 'ÉquaCroisées - Lösungen - Seite {current} von {total}',
+      footerPage: 'Arithmo - Seite {current} von {total}',
+      footerSolutionsPage: 'Arithmo - Lösungen - Seite {current} von {total}',
     },
   },
   rules: {
-    title: 'Wie spielt man ÉquaCroisées?',
-    intro: 'ÉquaCroisées verbindet Kreuzworträtsel mit Mathematik: Gesucht sind sowohl die fehlenden Zahlen als auch die Rechenzeichen (+, -, ×, ÷)!',
+    title: 'Wie spielt man Arithmo?',
+    intro: 'Arithmo verbindet Kreuzworträtsel mit Mathematik: Gesucht sind sowohl die fehlenden Zahlen als auch die Rechenzeichen (+, -, ×, ÷)!',
     card1Title: '1. Zwei leicht unterscheidbare Feldformen',
     card1Intro: 'Damit auf dem Bildschirm wie auf Schwarz-Weiß-Ausdrucken alles sofort klar ist, hat jeder Feldtyp seine eigene Form:',
     card1BulletSquare: 'Quadratische Felder enthalten ausschließlich positive ganze Zahlen (z. B. 4, 12, 36).',

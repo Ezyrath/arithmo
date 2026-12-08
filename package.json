@@ -1,7 +1,7 @@
 {
-  "name": "equacroisees",
+  "name": "arithmo",
   "version": "1.0.0",
-  "description": "ÉquaCroisées — Jeu d'équations croisées (nombres et opérateurs à trouver) jouable en ligne et générateur de cahiers PDF imprimables.",
+  "description": "Arithmo — Jeu d'équations croisées (nombres et opérateurs à trouver) jouable en ligne et générateur de cahiers PDF imprimables.",
   "license": "AGPL-3.0-or-later",
   "private": true,
   "type": "module",

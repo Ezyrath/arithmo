@@ -1,6 +1,6 @@
 {
-  "name": "ÉquaCroisées — Nombres & Opérateurs Croisés",
-  "short_name": "ÉquaCroisées",
+  "name": "Arithmo — Nombres & Opérateurs Croisés",
+  "short_name": "Arithmo",
   "description": "Jeu de grilles mathématiques croisées avec nombres et opérateurs à deviner, jouable en ligne ou imprimable en cahier PDF.",
   "start_url": "./",
   "display": "standalone",
