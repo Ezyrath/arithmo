@@ -1,0 +1,50 @@
+{
+  "name": "equacroisees",
+  "version": "1.0.0",
+  "description": "ÉquaCroisées — Jeu d'équations croisées (nombres et opérateurs à trouver) jouable en ligne et générateur de cahiers PDF imprimables.",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 3005",
+    "build": "run-p type-check \"build-only {@}\" --",
+    "build-only": "vite build",
+    "preview": "vite preview --port 3005",
+    "type-check": "vue-tsc --noEmit",
+    "lint": "eslint",
+    "lint:fix": "eslint --fix",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "cypress:open": "cypress open",
+    "cypress:run": "cypress run",
+    "test:e2e": "cypress run",
+    "test:e2e:all": "node scripts/test-e2e.mjs"
+  },
+  "dependencies": {
+    "@fontsource/roboto": "^5.2.10",
+    "@mdi/font": "7.4.47",
+    "jspdf": "^4.2.1",
+    "pinia": "^4.0.3",
+    "vue": "^3.5.43",
+    "vue-router": "^5.3.1",
+    "vuetify": "^4.2.3"
+  },
+  "devDependencies": {
+    "@tsconfig/node22": "^22.0.5",
+    "@types/node": "^24.19.0",
+    "@vitejs/plugin-vue": "^6.0.9",
+    "@vue/test-utils": "^2.5.1",
+    "@vue/tsconfig": "^0.9.0",
+    "cypress": "16.1.1",
+    "eslint": "^9.39.5",
+    "eslint-config-vuetify": "^4.7.2",
+    "jsdom": "^30.1.1",
+    "npm-run-all2": "^9.0.3",
+    "sass-embedded": "^1.105.1",
+    "typescript": "~5.9.3",
+    "vite": "^8.3.2",
+    "vite-plugin-vuetify": "^2.1.3",
+    "vitest": "^5.0.3",
+    "vue-tsc": "^3.2.5"
+  }
+}
