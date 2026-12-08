@@ -31,6 +31,9 @@ export default defineConfig({
       '.vue',
     ],
   },
+  optimizeDeps: {
+    include: ['jspdf'],
+  },
   server: {
     port: 3005,
   },
