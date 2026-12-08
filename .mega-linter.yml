@@ -1,0 +1,35 @@
+---
+# Configuration for MegaLinter
+# https://megalinter.io/latest/configuration/
+
+FLAVOR_SUGGESTIONS: false
+
+EXCLUDED_DIRECTORIES:
+  - dist
+  - node_modules
+  - megalinter-reports
+  - cypress/screenshots
+  - cypress/videos
+  - cypress/downloads
+
+FILTER_REGEX_EXCLUDE: "(dist|node_modules|megalinter-reports|cypress/screenshots|cypress/videos|cypress/downloads)"
+
+SPELL_LYCHEE_FILTER_REGEX_EXCLUDE: "(package-lock\\.json)"
+
+REPOSITORY_OSV_SCANNER_ARGUMENTS:
+  - "--config=osv-scanner.toml"
+
+# Ignore DevSkim false positives:
+# - DS106863: matches uppercase French preposition "DES" in src/locales/fr.ts
+# - DS148264: matches deterministic puzzle generator rng.shuffle()
+# - DS162092: matches 127.0.0.1 in Cypress E2E test runner config
+REPOSITORY_DEVSKIM_ARGUMENTS:
+  - "--ignore-rule-ids"
+  - "DS106863,DS148264,DS162092"
+
+DISABLE_LINTERS:
+  - ACTION_ZIZMOR
+  - HTML_DJLINT
+  - JAVASCRIPT_STANDARD
+  - TYPESCRIPT_STANDARD
+  - SPELL_CSPELL

@@ -963,14 +963,18 @@ export function computeSmartHint (
     return raw !== ''
   }
 
-  // 2. Look for an equation with exactly 1 missing cell (easiest human step!)
-  for (const eq of puzzle.equations) {
+  const getMissingForEquation = (eq: EquationDef) => {
     const allCoords: Array<{ coord: [number, number], role: 'operand' | 'operator' | 'result' }> = [
       ...eq.operandCoords.map(coord => ({ coord, role: 'operand' as const })),
       ...eq.operatorCoords.map(coord => ({ coord, role: 'operator' as const })),
       { coord: eq.resultCoord, role: 'result' as const },
     ]
-    const missing = allCoords.filter(item => !isCellKnown(item.coord[0], item.coord[1]))
+    return allCoords.filter(item => !isCellKnown(item.coord[0], item.coord[1]))
+  }
+
+  // 2. Look for an equation with exactly 1 missing cell (easiest human step!)
+  for (const eq of puzzle.equations) {
+    const missing = getMissingForEquation(eq)
 
     if (missing.length === 1) {
       const m = missing[0]!
@@ -1008,12 +1012,7 @@ export function computeSmartHint (
   let bestMissing: Array<{ coord: [number, number], role: 'operand' | 'operator' | 'result' }> = []
 
   for (const eq of puzzle.equations) {
-    const allCoords: Array<{ coord: [number, number], role: 'operand' | 'operator' | 'result' }> = [
-      ...eq.operandCoords.map(coord => ({ coord, role: 'operand' as const })),
-      ...eq.operatorCoords.map(coord => ({ coord, role: 'operator' as const })),
-      { coord: eq.resultCoord, role: 'result' as const },
-    ]
-    const missing = allCoords.filter(item => !isCellKnown(item.coord[0], item.coord[1]))
+    const missing = getMissingForEquation(eq)
     if (missing.length > 0 && (bestEq === null || missing.length < bestMissing.length)) {
       bestEq = eq
       bestMissing = missing

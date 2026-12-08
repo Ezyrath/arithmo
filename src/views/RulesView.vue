@@ -1,7 +1,42 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
   import { useI18n } from 'vue-i18n'
 
   const { t } = useI18n()
+
+  const ruleCards = computed(() => [
+    {
+      icon: 'mdi-shape-outline',
+      color: 'primary',
+      title: t('rules.card1Title'),
+      intro: t('rules.card1Intro'),
+      bullets: [t('rules.card1BulletSquare'), t('rules.card1BulletCircle')],
+    },
+    {
+      icon: 'mdi-calculator-variant',
+      color: 'info',
+      title: t('rules.card2Title'),
+      intro: t('rules.card2Intro'),
+      bullets: [t('rules.card2BulletStandard'), t('rules.card2BulletSequential')],
+    },
+    {
+      icon: 'mdi-check-decagram',
+      color: 'success',
+      title: t('rules.card3Title'),
+      body: t('rules.card3Body'),
+      bullets: [],
+    },
+    {
+      icon: 'mdi-keyboard-outline',
+      color: 'warning',
+      title: t('rules.card4Title'),
+      bullets: [
+        t('rules.card4BulletBank'),
+        t('rules.card4BulletKeyboard'),
+        t('rules.card4BulletPrint'),
+      ],
+    },
+  ])
 </script>
 
 <template>
@@ -15,95 +50,36 @@
     </p>
 
     <v-row>
-      <v-col cols="12" md="6">
+      <v-col
+        v-for="card in ruleCards"
+        :key="card.title"
+        cols="12"
+        md="6"
+      >
         <v-card border class="pa-5 h-100" elevation="1" rounded="xl">
           <div class="d-flex align-center ga-2 mb-3">
-            <v-icon color="primary" icon="mdi-shape-outline" size="28" />
+            <v-icon :color="card.color" :icon="card.icon" size="28" />
 
             <h2 class="text-h6 font-weight-bold">
-              {{ t('rules.card1Title') }}
+              {{ card.title }}
             </h2>
           </div>
 
-          <p class="text-body-1 mb-3">
-            {{ t('rules.card1Intro') }}
+          <p v-if="card.intro" class="text-body-1 mb-3">
+            {{ card.intro }}
           </p>
 
-          <ul class="text-body-1 pl-5">
-            <li class="mb-2">
-              {{ t('rules.card1BulletSquare') }}
-            </li>
-
-            <li>
-              {{ t('rules.card1BulletCircle') }}
-            </li>
-          </ul>
-        </v-card>
-      </v-col>
-
-      <v-col cols="12" md="6">
-        <v-card border class="pa-5 h-100" elevation="1" rounded="xl">
-          <div class="d-flex align-center ga-2 mb-3">
-            <v-icon color="info" icon="mdi-calculator-variant" size="28" />
-
-            <h2 class="text-h6 font-weight-bold">
-              {{ t('rules.card2Title') }}
-            </h2>
-          </div>
-
-          <p class="text-body-1 mb-3">
-            {{ t('rules.card2Intro') }}
+          <p v-if="card.body" class="text-body-1">
+            {{ card.body }}
           </p>
 
-          <ul class="text-body-1 pl-5">
-            <li class="mb-2">
-              {{ t('rules.card2BulletStandard') }}
-            </li>
-
-            <li>
-              {{ t('rules.card2BulletSequential') }}
-            </li>
-          </ul>
-        </v-card>
-      </v-col>
-
-      <v-col cols="12" md="6">
-        <v-card border class="pa-5 h-100" elevation="1" rounded="xl">
-          <div class="d-flex align-center ga-2 mb-3">
-            <v-icon color="success" icon="mdi-check-decagram" size="28" />
-
-            <h2 class="text-h6 font-weight-bold">
-              {{ t('rules.card3Title') }}
-            </h2>
-          </div>
-
-          <p class="text-body-1">
-            {{ t('rules.card3Body') }}
-          </p>
-        </v-card>
-      </v-col>
-
-      <v-col cols="12" md="6">
-        <v-card border class="pa-5 h-100" elevation="1" rounded="xl">
-          <div class="d-flex align-center ga-2 mb-3">
-            <v-icon color="warning" icon="mdi-keyboard-outline" size="28" />
-
-            <h2 class="text-h6 font-weight-bold">
-              {{ t('rules.card4Title') }}
-            </h2>
-          </div>
-
-          <ul class="text-body-1 pl-5">
-            <li class="mb-2">
-              {{ t('rules.card4BulletBank') }}
-            </li>
-
-            <li class="mb-2">
-              {{ t('rules.card4BulletKeyboard') }}
-            </li>
-
-            <li>
-              {{ t('rules.card4BulletPrint') }}
+          <ul v-if="card.bullets.length > 0" class="text-body-1 pl-5">
+            <li
+              v-for="(bullet, bIdx) in card.bullets"
+              :key="bIdx"
+              :class="{ 'mb-2': bIdx < card.bullets.length - 1 }"
+            >
+              {{ bullet }}
             </li>
           </ul>
         </v-card>

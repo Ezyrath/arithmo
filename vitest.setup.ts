@@ -1,7 +1,5 @@
-import { config } from '@vue/test-utils'
-import i18n, { setAppLocale } from './src/plugins/i18n'
+import { setAppLocale } from './src/plugins/i18n'
 
-config.global.plugins = [i18n]
 setAppLocale('fr')
 
 if (typeof window !== 'undefined') {

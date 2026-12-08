@@ -115,6 +115,21 @@ function pickOperand (rng: SeededRng, maxVal: number): number {
   return rng.int(2, maxVal)
 }
 
+function pickWeighted<T extends { weight: number }> (rng: SeededRng, candidates: readonly T[]): T | null {
+  if (candidates.length === 0) {
+    return null
+  }
+  const totalWeight = candidates.reduce((acc, c) => acc + c.weight, 0)
+  let roll = rng.next() * totalWeight
+  for (const cand of candidates) {
+    roll -= cand.weight
+    if (roll <= 0) {
+      return cand
+    }
+  }
+  return candidates.at(-1)!
+}
+
 function pickBinaryOpAndResult (
   rng: SeededRng,
   a: number,
@@ -128,26 +143,13 @@ function pickBinaryOpAndResult (
   for (const op of ops) {
     const res = applyOperator(a, op, b)
     if (res !== null && res >= 1 && res <= maxResult) {
-      // Give slight boost to ÷ and × when exact and reasonable so operators feel rich
       const weight = op === '÷' ? 4 : (op === '×' ? 2 : 1)
       candidates.push({ op, result: res, weight })
     }
   }
 
-  if (candidates.length === 0) {
-    return null
-  }
-
-  const totalWeight = candidates.reduce((acc, c) => acc + c.weight, 0)
-  let roll = rng.next() * totalWeight
-  for (const cand of candidates) {
-    roll -= cand.weight
-    if (roll <= 0) {
-      return { op: cand.op, result: cand.result }
-    }
-  }
-  const last = candidates.at(-1)!
-  return { op: last.op, result: last.result }
+  const chosen = pickWeighted(rng, candidates)
+  return chosen ? { op: chosen.op, result: chosen.result } : null
 }
 
 function hasZeroTimesTrap (
@@ -196,20 +198,8 @@ function pickTernaryOpsAndResult (
     }
   }
 
-  if (candidates.length === 0) {
-    return null
-  }
-
-  const totalWeight = candidates.reduce((acc, c) => acc + c.weight, 0)
-  let roll = rng.next() * totalWeight
-  for (const cand of candidates) {
-    roll -= cand.weight
-    if (roll <= 0) {
-      return { ops: cand.ops, result: cand.result }
-    }
-  }
-  const last = candidates.at(-1)!
-  return { ops: last.ops, result: last.result }
+  const chosen = pickWeighted(rng, candidates)
+  return chosen ? { ops: chosen.ops, result: chosen.result } : null
 }
 
 function fillEasy5x5 (rng: SeededRng): RawFilledGrid {
@@ -248,15 +238,16 @@ function fillEasy5x5 (rng: SeededRng): RawFilledGrid {
         const rV = applyOperator(h0.result, opV4, h2.result)
         if (rV === rH) {
           const cells = createEmptyCells(5, 5)
-          setNumber(cells, 0, 0, n00)
-          setNumber(cells, 0, 2, n02)
-          setNumber(cells, 0, 4, h0.result)
-          setNumber(cells, 2, 0, n20)
-          setNumber(cells, 2, 2, n22)
-          setNumber(cells, 2, 4, h2.result)
-          setNumber(cells, 4, 0, v0.result)
-          setNumber(cells, 4, 2, v2.result)
-          setNumber(cells, 4, 4, rH)
+          const rowVals = [
+            [n00, n02, h0.result],
+            [n20, n22, h2.result],
+            [v0.result, v2.result, rH],
+          ]
+          for (const [ri, rArr] of rowVals.entries()) {
+            for (const [ci, val] of rArr.entries()) {
+              setNumber(cells, ri * 2, ci * 2, val)
+            }
+          }
 
           setOperator(cells, 0, 1, h0.op)
           setOperator(cells, 2, 1, h2.op)

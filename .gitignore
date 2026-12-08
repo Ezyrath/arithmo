@@ -18,6 +18,7 @@ coverage
 /cypress/videos/
 /cypress/screenshots/
 /cypress/downloads/
+/megalinter-reports/
 
 # Editor directories and files
 .vscode/*

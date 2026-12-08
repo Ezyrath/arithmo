@@ -1,0 +1,4 @@
+# OSV-Scanner configuration
+[[IgnoredVulns]]
+id = "GHSA-mp7h-j8pr-w35w"
+reason = "vue-i18n v11 latest stable; Arithmo never invokes mergeLocaleMessage/mergeDateTimeFormat/mergeNumberFormat and strictly whitelists locale codes."

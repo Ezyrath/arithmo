@@ -526,21 +526,28 @@ export const useGameStore = defineStore('game', () => {
     }
   }
 
+  function ensureTargetCellOfKind (expectedKind: 'number' | 'operator'): GridCell | null {
+    const current = selectedCell.value
+    if (current && current.kind === expectedKind) {
+      return current
+    }
+    const fallback = hiddenCellsList.value.find(
+      c => c.kind === expectedKind && !(userValues.value[c.key] ?? '').trim(),
+    ) ?? hiddenCellsList.value.find(c => c.kind === expectedKind)
+    if (!fallback) {
+      return null
+    }
+    selectedCellKey.value = fallback.key
+    return fallback
+  }
+
   function inputDigit (digit: string): void {
     if (!/^\d$/.test(digit)) {
       return
     }
-    let target = selectedCell.value
-    if (!target || target.kind !== 'number') {
-      // Automatically jump to first empty number cell if an operator cell was selected
-      const emptyNum = hiddenCellsList.value.find(
-        c => c.kind === 'number' && !(userValues.value[c.key] ?? '').trim(),
-      ) ?? hiddenCellsList.value.find(c => c.kind === 'number')
-      if (!emptyNum) {
-        return
-      }
-      selectedCellKey.value = emptyNum.key
-      target = emptyNum
+    const target = ensureTargetCellOfKind('number')
+    if (!target) {
+      return
     }
 
     const cur = userValues.value[target.key] ?? ''
@@ -555,23 +562,15 @@ export const useGameStore = defineStore('game', () => {
       setCellValue(target.key, `${cur}${digit}`)
       return
     }
-    // Replace 2-digit number with fresh digit
     if (digit !== '0') {
       setCellValue(target.key, digit)
     }
   }
 
   function inputFullNumber (num: number): void {
-    let target = selectedCell.value
-    if (!target || target.kind !== 'number') {
-      const emptyNum = hiddenCellsList.value.find(
-        c => c.kind === 'number' && !(userValues.value[c.key] ?? '').trim(),
-      ) ?? hiddenCellsList.value.find(c => c.kind === 'number')
-      if (!emptyNum) {
-        return
-      }
-      selectedCellKey.value = emptyNum.key
-      target = emptyNum
+    const target = ensureTargetCellOfKind('number')
+    if (!target) {
+      return
     }
     setCellValue(target.key, String(num))
     if (!isSolved.value) {
@@ -580,16 +579,9 @@ export const useGameStore = defineStore('game', () => {
   }
 
   function inputOperator (op: OperatorSymbol): void {
-    let target = selectedCell.value
-    if (!target || target.kind !== 'operator') {
-      const emptyOp = hiddenCellsList.value.find(
-        c => c.kind === 'operator' && !(userValues.value[c.key] ?? '').trim(),
-      ) ?? hiddenCellsList.value.find(c => c.kind === 'operator')
-      if (!emptyOp) {
-        return
-      }
-      selectedCellKey.value = emptyOp.key
-      target = emptyOp
+    const target = ensureTargetCellOfKind('operator')
+    if (!target) {
+      return
     }
     setCellValue(target.key, op)
     if (!isSolved.value) {

@@ -1,0 +1,17 @@
+# Lychee link checker configuration
+root_dir = "."
+
+exclude = [
+  "^http://localhost.*",
+  "^http://127\\.0\\.0\\.1.*",
+  "^/src/.*",
+  "favicon\\.svg$",
+  "manifest\\.webmanifest$"
+]
+
+exclude_path = [
+  "package-lock.json",
+  "node_modules",
+  "dist",
+  "megalinter-reports"
+]

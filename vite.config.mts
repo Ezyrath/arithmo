@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
 import Vuetify, { transformAssetUrls } from 'vite-plugin-vuetify'
 
 export default defineConfig({
+  base: process.env.VITE_BASE_URL || '/',
   plugins: [
     Vue({
       template: { transformAssetUrls },

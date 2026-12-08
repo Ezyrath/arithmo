@@ -1,0 +1,27 @@
+---
+repos:
+  - repo: local
+    hooks:
+      - id: vue-tsc
+        name: vue-tsc (strict TypeScript & Vue check)
+        entry: npm run type-check
+        language: system
+        files: \.(ts|mts|vue)$
+        pass_filenames: false
+        stages: [pre-commit]
+
+      - id: eslint
+        name: eslint (eslint-config-vuetify)
+        entry: npm run lint
+        language: system
+        files: \.(js|mjs|ts|mts|vue)$
+        pass_filenames: false
+        stages: [pre-commit]
+
+  - repo: https://github.com/oxsecurity/megalinter
+    rev: v10.2.0
+    hooks:
+      - id: megalinter-incremental
+        stages: [pre-commit]
+      - id: megalinter-full
+        stages: [manual]
