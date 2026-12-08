@@ -29,6 +29,15 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies for ESLint flat config
+        run: npm ci
+
       - name: Run MegaLinter
         uses: oxsecurity/megalinter@v10.2.0
         env:
@@ -58,8 +67,16 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Cache Cypress binary
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install dependencies & Cypress binary
+        run: |
+          npm ci
+          npx cypress install
 
       - name: Strict TypeScript & Vue check
         run: npm run type-check
@@ -74,15 +91,7 @@ jobs:
         run: npm run build
 
       - name: Run Cypress E2E headless suite
-        uses: cypress-io/github-action@v6
-        with:
-          install: false
-          start: npx vite preview --port 3005 --host 127.0.0.1
-          wait-on: "http://127.0.0.1:3005"
-          wait-on-timeout: 60
-          browser: electron
-        env:
-          CYPRESS_BASE_URL: http://127.0.0.1:3005
+        run: xvfb-run --auto-servernum npm run test:e2e:all
 
   deploy-pages:
     name: Deploy to GitHub Pages
